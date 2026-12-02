@@ -1,0 +1,110 @@
+{
+  "batch_id": "PLAN-0001",
+  "category": "planning",
+  "generated": 150,
+  "accepted": 150,
+  "rejected": 0,
+  "reject_reasons": [],
+  "rejections": [],
+  "difficulty_distribution": {
+    "easy": 30,
+    "medium": 75,
+    "hard": 37,
+    "very hard": 8
+  },
+  "subcategory_distribution": {
+    "feasible": 60,
+    "under_specified": 20,
+    "migration_or_incident": 25,
+    "conflicting_requirements": 25,
+    "infeasible": 20
+  },
+  "templates_used": 149,
+  "top_templates": [
+    [
+      "plan_leaked_key_rotation_v1",
+      2
+    ],
+    [
+      "plan_wp_static_migration_v1",
+      1
+    ],
+    [
+      "plan_tax_prep_hobbybiz_v1",
+      1
+    ],
+    [
+      "plan_pg_nightly_backup_v1",
+      1
+    ],
+    [
+      "plan_rail_multicity_v1",
+      1
+    ]
+  ],
+  "estimated_duplicates": 0,
+  "questionable_examples": [],
+  "concepts_covered": [
+    "90-minute incident box",
+    "ACME DNS-01",
+    "AIA fetching gap",
+    "API cost budgeting",
+    "CDC",
+    "CDC as unblock path",
+    "CONCURRENTLY",
+    "CSV reconciliation",
+    "DNS control gap",
+    "DNS cutover",
+    "DNS-01 validation",
+    "GPU budget",
+    "GPU quota arithmetic",
+    "GPU-hour budget",
+    "GPU-hour deficit",
+    "GPU-hour ledger",
+    "GPU-hours accounting",
+    "LSN catch-up",
+    "MTTR decomposition",
+    "OCR accuracy gate",
+    "PII redaction gate",
+    "PII tokenization",
+    "PSP failover flag",
+    "RTO accounting",
+    "RTO math",
+    "RTO/RPO definition",
+    "RTO/RPO tiering",
+    "SLA guard",
+    "SLA timers",
+    "SaaS guarantee review",
+    "TTL hygiene",
+    "access-log forensics",
+    "accessibility constraints",
+    "account linking",
+    "adapter-based cost reduction",
+    "additive schema migration",
+    "adoption tracking",
+    "aggregation as compromise",
+    "all-or-nothing launch gate",
+    "anchor booking",
+    "approval policy definition",
+    "asset inventory",
+    "async conversion",
+    "audience segmentation",
+    "audit gating",
+    "audit path",
+    "audit sign-off preservation",
+    "audit trail",
+    "audited rollback",
+    "auditor lead time",
+    "automated rollback",
+    "background replication",
+    "backlog accumulation",
+    "backtest evidence",
+    "backup window",
+    "baseline freeze",
+    "baseline measurement",
+    "baseline-first",
+    "batch scheduling",
+    "best-effort secondary goal"
+  ],
+  "output_file": "/home/z/my-project/download/dataset/planning/PLAN-0001.jsonl"
+}

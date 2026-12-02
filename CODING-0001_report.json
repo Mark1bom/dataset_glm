@@ -1,0 +1,113 @@
+{
+  "batch_id": "CODING-0001",
+  "category": "coding",
+  "generated": 150,
+  "accepted": 150,
+  "rejected": 0,
+  "reject_reasons": [],
+  "rejections": [],
+  "difficulty_distribution": {
+    "medium": 75,
+    "easy": 30,
+    "hard": 37,
+    "very hard": 8
+  },
+  "subcategory_distribution": {
+    "core_python": 29,
+    "async_concurrency": 17,
+    "apis": 17,
+    "data": 23,
+    "testing_debugging": 23,
+    "performance": 12,
+    "ml_llm_infra": 17,
+    "config_ops": 12
+  },
+  "templates_used": 150,
+  "top_templates": [
+    [
+      "py_ttl_cache_clockinject_v1",
+      1
+    ],
+    [
+      "py_ctxmgr_chdir_v1",
+      1
+    ],
+    [
+      "py_decorator_retry_backoff_v1",
+      1
+    ],
+    [
+      "py_streaming_percentile_bisect_v1",
+      1
+    ],
+    [
+      "py_tree_morris_inorder_v1",
+      1
+    ]
+  ],
+  "estimated_duplicates": 0,
+  "questionable_examples": [],
+  "concepts_covered": [
+    "201 vs 202 vs 204",
+    "404 vs 200",
+    "Accept header parsing",
+    "AttributeError contract",
+    "BFS",
+    "BM25",
+    "BM25 scoring",
+    "CSV parsing",
+    "CTE pre-aggregation",
+    "Condition variables",
+    "Decimal arithmetic",
+    "GROUP BY",
+    "HMAC",
+    "HTTP status codes",
+    "IDF",
+    "JSON decoding",
+    "JSON normalization",
+    "JSONL",
+    "LAG",
+    "LEFT JOIN",
+    "MRO mapping",
+    "Misra-Gries",
+    "Morris threading",
+    "None sentinel",
+    "O(1) memory",
+    "ProcessPoolExecutor",
+    "RFC 7807",
+    "SQL window functions",
+    "TF saturation",
+    "ThreadPoolExecutor",
+    "URL building",
+    "__getattr__ protocol",
+    "__post_init__",
+    "__set_name__",
+    "__slots__",
+    "abc",
+    "abstractmethod",
+    "aggregation",
+    "aggregation by extension",
+    "amortized cost",
+    "approximate counting",
+    "async error handling",
+    "async locks-free limiter",
+    "async retry",
+    "asyncio futures",
+    "asyncio.Queue",
+    "asyncio.Semaphore",
+    "asyncio.gather",
+    "asyncio.wait",
+    "asyncio.wait_for",
+    "atomic file write",
+    "atomic read-modify-write",
+    "atomic writes",
+    "attribute access",
+    "attribute parsing",
+    "attribute validation",
+    "auth schemes",
+    "backoff schedule",
+    "backpressure",
+    "backtracking"
+  ],
+  "output_file": "/home/z/my-project/download/dataset/coding/CODING-0001.jsonl"
+}

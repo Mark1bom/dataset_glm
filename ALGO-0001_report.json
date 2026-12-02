@@ -1,0 +1,113 @@
+{
+  "batch_id": "ALGO-0001",
+  "category": "algorithms",
+  "generated": 150,
+  "accepted": 150,
+  "rejected": 0,
+  "reject_reasons": [],
+  "rejections": [],
+  "difficulty_distribution": {
+    "easy": 30,
+    "medium": 75,
+    "hard": 36,
+    "very hard": 9
+  },
+  "subcategory_distribution": {
+    "arrays_strings": 23,
+    "search_stack": 17,
+    "trees": 23,
+    "graphs": 23,
+    "heaps_greedy": 17,
+    "dp_backtracking": 23,
+    "prefix_bit_math": 12,
+    "mixed_hard": 12
+  },
+  "templates_used": 148,
+  "top_templates": [
+    [
+      "algo_bfs_hops_v1",
+      2
+    ],
+    [
+      "algo_moore_hodgson_v1",
+      2
+    ],
+    [
+      "algo_split_equal_halves_v1",
+      1
+    ],
+    [
+      "algo_pair_count_hashmap_v1",
+      1
+    ],
+    [
+      "algo_local_peaks_scan_v1",
+      1
+    ]
+  ],
+  "estimated_duplicates": 0,
+  "questionable_examples": [],
+  "concepts_covered": [
+    "0-1 BFS deque",
+    "0/1 knapsack",
+    "0/1 knapsack counting",
+    "BFS",
+    "BFS by levels",
+    "BFS on bitmasks",
+    "BST insertion",
+    "BST invariant",
+    "Bellman-Ford",
+    "Bellman-Ford cross-check",
+    "Chinese postman problem",
+    "DAG shortest path on costs",
+    "DFS finish order",
+    "DFS low-link",
+    "DFS low-link values",
+    "DFS with parameters",
+    "DP with binary search",
+    "Dijkstra",
+    "Dijkstra variant",
+    "Euclidean gcd",
+    "Eulerian path",
+    "Fenwick tree",
+    "Fibonacci recurrence",
+    "Floyd-Warshall",
+    "Gray code",
+    "Held-Karp DP",
+    "Huffman-style merging",
+    "Kahn's algorithm",
+    "LOOK elevator scheduling",
+    "LPT scheduling",
+    "Moore-Hodgson algorithm",
+    "O(1) range query",
+    "Prim's algorithm",
+    "XOR maximization",
+    "XOR prefix folding",
+    "XOR prefix trick",
+    "XOR trie",
+    "accumulator lists",
+    "activity selection",
+    "alternating path flipping",
+    "alternating path re-routing",
+    "amortized access cost",
+    "amortized analysis",
+    "amortized popping",
+    "assignment counting",
+    "assignment peeling",
+    "augmenting paths",
+    "backtracking with bitmask pruning",
+    "batch flush",
+    "bijection verification",
+    "binary lifting",
+    "binary search",
+    "binary search on answer",
+    "binary search on reals via scaling",
+    "binary search predecessor",
+    "binary trie",
+    "bipartite matching",
+    "bisect bounds",
+    "bisect compatibility check",
+    "bisect counting"
+  ],
+  "output_file": "/home/z/my-project/download/dataset/algorithms/ALGO-0001.jsonl"
+}
