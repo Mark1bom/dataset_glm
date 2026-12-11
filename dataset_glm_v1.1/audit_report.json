@@ -1,0 +1,176 @@
+{
+  "dataset_version": "v1.1",
+  "source": "dataset_glm v1 (calibration pool: 898 accepted originals + 102 v2 replacements; wave-0 reaudit + 250-example second calibration)",
+  "total_original": 1000,
+  "total_retained": 997,
+  "total_fixed": 72,
+  "total_removed": 3,
+  "domains": {
+    "ALGO": {
+      "original": 200,
+      "kept": 197,
+      "fixed": 10,
+      "removed": 3,
+      "sft_ready": 197,
+      "grpo_ready": 197,
+      "difficulty_distribution": {
+        "easy": 55,
+        "medium": 101,
+        "hard": 39,
+        "very_hard": 2
+      },
+      "training_value_distribution": {
+        "1": 0,
+        "2": 3,
+        "3": 50,
+        "4": 94,
+        "5": 50
+      },
+      "severity_counts": {
+        "CRITICAL": 3,
+        "LOW": 19,
+        "HIGH": 3,
+        "MEDIUM": 4
+      }
+    },
+    "CODING": {
+      "original": 200,
+      "kept": 200,
+      "fixed": 37,
+      "removed": 0,
+      "sft_ready": 200,
+      "grpo_ready": 200,
+      "difficulty_distribution": {
+        "easy": 40,
+        "medium": 111,
+        "hard": 45,
+        "very_hard": 4
+      },
+      "training_value_distribution": {
+        "1": 0,
+        "2": 0,
+        "3": 37,
+        "4": 130,
+        "5": 33
+      },
+      "severity_counts": {
+        "LOW": 19,
+        "HIGH": 1,
+        "MEDIUM": 18,
+        "CRITICAL": 1
+      }
+    },
+    "PLAN": {
+      "original": 200,
+      "kept": 200,
+      "fixed": 15,
+      "removed": 0,
+      "sft_ready": 200,
+      "grpo_ready": 176,
+      "difficulty_distribution": {
+        "easy": 43,
+        "medium": 103,
+        "hard": 47,
+        "very_hard": 7
+      },
+      "training_value_distribution": {
+        "1": 0,
+        "2": 0,
+        "3": 41,
+        "4": 122,
+        "5": 37
+      },
+      "severity_counts": {
+        "MEDIUM": 6,
+        "LOW": 3,
+        "HIGH": 5,
+        "CRITICAL": 1
+      }
+    },
+    "RAG": {
+      "original": 200,
+      "kept": 200,
+      "fixed": 1,
+      "removed": 0,
+      "sft_ready": 200,
+      "grpo_ready": 200,
+      "difficulty_distribution": {
+        "easy": 38,
+        "medium": 103,
+        "hard": 49,
+        "very_hard": 10
+      },
+      "training_value_distribution": {
+        "1": 0,
+        "2": 0,
+        "3": 19,
+        "4": 86,
+        "5": 95
+      },
+      "severity_counts": {
+        "LOW": 2
+      }
+    },
+    "TOOL": {
+      "original": 200,
+      "kept": 200,
+      "fixed": 9,
+      "removed": 0,
+      "sft_ready": 200,
+      "grpo_ready": 198,
+      "difficulty_distribution": {
+        "easy": 41,
+        "medium": 101,
+        "hard": 47,
+        "very_hard": 11
+      },
+      "training_value_distribution": {
+        "1": 0,
+        "2": 0,
+        "3": 42,
+        "4": 107,
+        "5": 51
+      },
+      "severity_counts": {
+        "LOW": 6,
+        "HIGH": 2,
+        "CRITICAL": 2,
+        "MEDIUM": 2
+      }
+    }
+  },
+  "critical_errors": 7,
+  "high_errors": 11,
+  "medium_errors": 30,
+  "low_errors": 49,
+  "duplicates_removed": 0,
+  "semantic_duplicates_removed": 0,
+  "sft_ready": 997,
+  "grpo_ready": 971,
+  "difficulty_distribution": {
+    "easy": 217,
+    "medium": 519,
+    "hard": 227,
+    "very_hard": 34
+  },
+  "training_value_distribution": {
+    "1": 0,
+    "2": 3,
+    "3": 189,
+    "4": 539,
+    "5": 266
+  },
+  "execution_revalidation": {
+    "records_run": 397,
+    "failures": 0
+  },
+  "quality_gates": {
+    "schema_invalid_examples": 0,
+    "known_critical_correctness_errors_retained": 0,
+    "critical_errors_found_and_fixed_revalidated": 4,
+    "duplicate_ids": 0,
+    "every_retained_has_audit_record": true,
+    "every_removed_has_reason": true,
+    "every_fixed_has_before_after": true
+  }
+}
