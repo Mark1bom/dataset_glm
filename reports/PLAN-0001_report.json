@@ -1,0 +1,25 @@
+{
+  "batch_id": "PLAN-0001",
+  "category": "planning",
+  "generated": 150,
+  "accepted": 150,
+  "rejected": 0,
+  "reject_reasons": [],
+  "rejections": [],
+  "difficulty_distribution": {
+    "easy": 30,
+    "medium": 75,
+    "hard": 37,
+    "very hard": 8
+  },
+  "subcategory_distribution": {
+    "feasible": 60,
+    "under_specified": 20,
+    "migration_or_incident": 25,
+    "conflicting_requirements": 25,
+    "infeasible": 20
+  },
+  "templates_used": 149,
+  "estimated_duplicates": 0,
+  "output_file": "dataset/planning/PLAN-0001.jsonl"
+}

@@ -1,0 +1,29 @@
+{
+  "batch_id": "RAG-0001",
+  "category": "rag",
+  "generated": 150,
+  "accepted": 150,
+  "rejected": 0,
+  "reject_reasons": [],
+  "rejections": [],
+  "difficulty_distribution": {
+    "easy": 30,
+    "medium": 75,
+    "hard": 37,
+    "very hard": 8
+  },
+  "subcategory_distribution": {
+    "single_doc": 23,
+    "multi_doc": 23,
+    "multi_hop": 23,
+    "conflicting": 17,
+    "outdated": 17,
+    "unanswerable": 21,
+    "entity_confusion": 9,
+    "numerical": 9,
+    "citation_precision": 8
+  },
+  "templates_used": 150,
+  "estimated_duplicates": 0,
+  "output_file": "dataset/rag/RAG-0001.jsonl"
+}

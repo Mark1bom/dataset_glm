@@ -1,0 +1,28 @@
+{
+  "batch_id": "ALGO-0001",
+  "category": "algorithms",
+  "generated": 150,
+  "accepted": 150,
+  "rejected": 0,
+  "reject_reasons": [],
+  "rejections": [],
+  "difficulty_distribution": {
+    "easy": 30,
+    "medium": 75,
+    "hard": 36,
+    "very hard": 9
+  },
+  "subcategory_distribution": {
+    "arrays_strings": 23,
+    "search_stack": 17,
+    "trees": 23,
+    "graphs": 23,
+    "heaps_greedy": 17,
+    "dp_backtracking": 23,
+    "prefix_bit_math": 12,
+    "mixed_hard": 12
+  },
+  "templates_used": 148,
+  "estimated_duplicates": 0,
+  "output_file": "dataset/algorithms/ALGO-0001.jsonl"
+}
