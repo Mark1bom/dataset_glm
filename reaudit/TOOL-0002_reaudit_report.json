@@ -1,0 +1,17 @@
+{
+  "batch_id": "TOOL-0002",
+  "category": "tool_use",
+  "generated": 50,
+  "accepted": 49,
+  "rejected": 1,
+  "needs_review": 0,
+  "acceptance_rate": 0.98,
+  "failure_categories": {
+    "trajectory_invalid": 1,
+    "invented_tool_result": 1
+  },
+  "warnings": {
+    "intentional_invalid_arg": 3,
+    "repeated_call": 1
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "batch_id": "PLAN-0001",
+  "category": "planning",
+  "generated": 150,
+  "accepted": 130,
+  "rejected": 20,
+  "needs_review": 0,
+  "acceptance_rate": 0.867,
+  "failure_categories": {
+    "constraint_violation": 40,
+    "unsupported_external_fact": 13,
+    "numerical_inconsistency": 11,
+    "needs_review_uncertain": 1
+  },
+  "warnings": {}
+}

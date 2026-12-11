@@ -1,0 +1,17 @@
+{
+  "batch_id": "ALGO-0001",
+  "category": "algorithms",
+  "generated": 150,
+  "accepted": 121,
+  "rejected": 28,
+  "needs_review": 1,
+  "acceptance_rate": 0.807,
+  "failure_categories": {
+    "contamination": 14,
+    "correctness": 11,
+    "complexity_claim": 5
+  },
+  "warnings": {
+    "contamination_risk": 3
+  }
+}

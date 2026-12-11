@@ -1,0 +1,17 @@
+{
+  "batch_id": "CODING-0001",
+  "category": "coding",
+  "generated": 150,
+  "accepted": 142,
+  "rejected": 7,
+  "needs_review": 1,
+  "acceptance_rate": 0.947,
+  "failure_categories": {
+    "correctness": 13,
+    "needs_review_uncertain": 1
+  },
+  "warnings": {
+    "static_undefined_name": 4,
+    "contamination_risk": 1
+  }
+}

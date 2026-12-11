@@ -1,0 +1,21 @@
+{
+  "replacements": {
+    "coding": {"file": "dataset/coding/replacements_v2.jsonl", "count": 10},
+    "algorithms": {"file": "dataset/algorithms/replacements_v2.jsonl", "count": 42},
+    "rag": {"file": "dataset/rag/replacements_v2.jsonl", "count": 2},
+    "tool_use": {"file": "dataset/tool_use/replacements_v2.jsonl", "count": 27},
+    "planning": {"file": "dataset/planning/replacements_v2.jsonl", "count": 21}
+  },
+  "training_pool": {
+    "file": "dataset/training_pool_calibration.jsonl",
+    "accepted_originals": 898,
+    "v2_replacements": 102,
+    "total": 1000
+  },
+  "reaudit_totals": {
+    "generated": 1000,
+    "accepted": 898,
+    "rejected": 97,
+    "needs_review": 5
+  }
+}

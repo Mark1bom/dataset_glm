@@ -1,0 +1,11 @@
+{
+  "batch_id": "RAG-0002",
+  "category": "rag",
+  "generated": 50,
+  "accepted": 50,
+  "rejected": 0,
+  "needs_review": 0,
+  "acceptance_rate": 1.0,
+  "failure_categories": {},
+  "warnings": {}
+}
