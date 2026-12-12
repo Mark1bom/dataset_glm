@@ -15,18 +15,20 @@ Last updated: 2026-12-12 (dataset_glm_v1.2 release).
 | `reassemble.py` | yes | restores originals from `.gz.b64`, checksum-verified |
 | `split_assignments.json.gz.b64` | yes | artifact for `split_assignments.json` (50,042 B) |
 | `audit_records.jsonl.gz.b64` | yes | artifact for `audit_records.jsonl` (535,905 B) |
-| `validation.jsonl.gz.b64` | pending | artifact for `validation.jsonl` (99 samples) |
-| `test.jsonl.gz.b64` | pending | artifact for `test.jsonl` (99 samples) |
+| `validation.jsonl.gz.b64` | yes | artifact for `validation.jsonl` (99 samples, 248,502 B) |
+| `test.jsonl.gz.b64` | yes | artifact for `test.jsonl` (99 samples, 268,575 B) |
 | `train.jsonl` | bundle | 1,785 samples; too large for the push channel |
 | 5 domain files `*-0001.jsonl` | bundle | full corpus per domain, native schema |
+
+After cloning, `python3 reassemble.py .` inside `dataset_glm_v1.2/` restores `split_assignments.json`,
+`audit_records.jsonl`, `validation.jsonl` and `test.jsonl` byte-exactly (each SHA-256 verified).
 
 Why artifacts: the GitHub MCP push channel available for this project transmits file content
 through the assistant context, which caps reliably-verifiable pushes at roughly 20 KB.
 Multi-hundred-KB JSONL files ship as `base64(gzip(original))` folded at 76 chars with a
 SHA-256 pin per file; `reassemble.py` restores them byte-exactly and refuses any checksum
-mismatch. Files marked `pending`/`bundle` are delivered complete in
-`dataset_glm_v1.2_push_bundle.zip` (build workspace) and are pushed as artifacts as budget
-allows in follow-up sessions.
+mismatch. Files marked `bundle` are delivered complete in `dataset_glm_v1.2_push_bundle.zip`
+(build workspace) and are pushed as artifacts as budget allows in follow-up sessions.
 
 ## dataset_glm_v1.1/ — RESTORATION IN PROGRESS
 
