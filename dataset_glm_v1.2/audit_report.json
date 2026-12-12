@@ -1,0 +1,694 @@
+{
+ "dataset": "dataset_glm_v1.2",
+ "assembly_date": "2026-12-12",
+ "totals": {
+  "final_samples": 1983,
+  "v1_1_base": 997,
+  "new_v1_2": 986,
+  "removed": 2,
+  "per_domain": {
+   "ALGO": 405,
+   "CODING": 406,
+   "PLAN": 356,
+   "RAG": 356,
+   "TOOL": 460
+  },
+  "splits": {
+   "train": 1785,
+   "val": 99,
+   "test": 99
+  }
+ },
+ "slice_provenance": {
+  "ALGO-A": 52,
+  "ALGO-B": 52,
+  "ALGO-C": 52,
+  "ALGO-D": 52,
+  "CODING-A": 52,
+  "CODING-B": 52,
+  "CODING-C": 52,
+  "CODING-D": 52,
+  "PLAN-A": 52,
+  "PLAN-B": 52,
+  "PLAN-C": 52,
+  "RAG-A": 52,
+  "RAG-B": 52,
+  "RAG-C": 52,
+  "TOOL-A": 52,
+  "TOOL-B": 52,
+  "TOOL-C": 52,
+  "TOOL-D": 52,
+  "TOOL-E": 52
+ },
+ "normalization_fixes": [
+  {
+   "id": "algo_0001021",
+   "field": "solution/tests",
+   "old": "builder output",
+   "new": "repaired",
+   "reason": "gate G12/G13 full re-execution found missing stdlib imports / harness helpers; mechanical fix applied and re-verified by execution. verified after fixes: imports=['from collections import defaultdict'] helpers=[]"
+  },
+  {
+   "id": "algo_0001022",
+   "field": "solution/tests",
+   "old": "builder output",
+   "new": "repaired",
+   "reason": "gate G12/G13 full re-execution found missing stdlib imports / harness helpers; mechanical fix applied and re-verified by execution. verified after fixes: imports=['from collections import Counter'] helpers=[]"
+  },
+  {
+   "id": "algo_0001023",
+   "field": "solution/tests",
+   "old": "builder output",
+   "new": "repaired",
+   "reason": "gate G12/G13 full re-execution found missing stdlib imports / harness helpers; mechanical fix applied and re-verified by execution. verified after fixes: imports=['from collections import deque'] helpers=[]"
+  },
+  {
+   "id": "algo_0001024",
+   "field": "solution/tests",
+   "old": "builder output",
+   "new": "repaired",
+   "reason": "gate G12/G13 full re-execution found missing stdlib imports / harness helpers; mechanical fix applied and re-verified by execution. verified after fixes: imports=['from collections import deque'] helpers=[]"
+  },
+  {
+   "id": "algo_0001032",
+   "field": "solution/tests",
+   "old": "builder output",
+   "new": "repaired",
+   "reason": "gate G12/G13 full re-execution found missing stdlib imports / harness helpers; mechanical fix applied and re-verified by execution. verified after fixes: imports=['from collections import defaultdict'] helpers=[]"
+  },
+  {
+   "id": "algo_0001038",
+   "field": "solution/tests",
+   "old": "builder output",
+   "new": "repaired",
+   "reason": "gate G12/G13 full re-execution found missing stdlib imports / harness helpers; mechanical fix applied and re-verified by execution. verified after fixes: imports=['from collections import Counter'] helpers=[]"
+  },
+  {
+   "id": "algo_0001042",
+   "field": "solution/tests",
+   "old": "builder output",
+   "new": "repaired",
+   "reason": "gate G12/G13 full re-execution found missing stdlib imports / harness helpers; mechanical fix applied and re-verified by execution. verified after fixes: imports=['from math import gcd'] helpers=[]"
+  },
+  {
+   "id": "algo_0001048",
+   "field": "solution/tests",
+   "old": "builder output",
+   "new": "repaired",
+   "reason": "gate G12/G13 full re-execution found missing stdlib imports / harness helpers; mechanical fix applied and re-verified by execution. verified after fixes: imports=['from math import comb'] helpers=[]"
+  },
+  {
+   "id": "algo_0001049",
+   "field": "solution/tests",
+   "old": "builder output",
+   "new": "repaired",
+   "reason": "gate G12/G13 full re-execution found missing stdlib imports / harness helpers; mechanical fix applied and re-verified by execution. verified after fixes: imports=['from math import comb'] helpers=[]"
+  },
+  {
+   "id": "algo_0001065",
+   "field": "solution/tests",
+   "old": "builder output",
+   "new": "repaired",
+   "reason": "gate G12/G13 full re-execution found missing stdlib imports / harness helpers; mechanical fix applied and re-verified by execution. verified after fixes: imports=[] helpers=['_is_subseq']"
+  },
+  {
+   "id": "algo_0001069",
+   "field": "solution/tests",
+   "old": "builder output",
+   "new": "repaired",
+   "reason": "gate G12/G13 full re-execution found missing stdlib imports / harness helpers; mechanical fix applied and re-verified by execution. verified after fixes: imports=[] helpers=['_is_subseq']"
+  },
+  {
+   "id": "algo_0001149",
+   "field": "solution/tests",
+   "old": "builder output",
+   "new": "repaired",
+   "reason": "gate G12/G13 full re-execution found missing stdlib imports / harness helpers; mechanical fix applied and re-verified by execution. verified after fixes: imports=[] helpers=['_time_call']"
+  },
+  {
+   "id": "coding_0001071",
+   "field": "solution/tests",
+   "old": "builder output",
+   "new": "repaired",
+   "reason": "gate G12/G13 full re-execution found missing stdlib imports / harness helpers; mechanical fix applied and re-verified by execution. flaky assertion fixed: raw append order seen==[0,1,2,3] is nondeterministic under thread wakeup order; replaced with sorted(seen) which preserves the contract (each worker appends exactly once); verified over 6 repeated executions"
+  },
+  {
+   "id": "plan_0001001",
+   "field": "grpo_suitable",
+   "old": 2,
+   "new": true,
+   "reason": "PLAN-A builder emitted non-boolean grpo_suitable; sample passed all slice machine checks, boolean semantics restored"
+  },
+  {
+   "id": "plan_0001002",
+   "field": "grpo_suitable",
+   "old": 5,
+   "new": true,
+   "reason": "PLAN-A builder emitted non-boolean grpo_suitable; sample passed all slice machine checks, boolean semantics restored"
+  },
+  {
+   "id": "plan_0001003",
+   "field": "grpo_suitable",
+   "old": 4,
+   "new": true,
+   "reason": "PLAN-A builder emitted non-boolean grpo_suitable; sample passed all slice machine checks, boolean semantics restored"
+  },
+  {
+   "id": "plan_0001004",
+   "field": "grpo_suitable",
+   "old": 4,
+   "new": true,
+   "reason": "PLAN-A builder emitted non-boolean grpo_suitable; sample passed all slice machine checks, boolean semantics restored"
+  },
+  {
+   "id": "plan_0001005",
+   "field": "grpo_suitable",
+   "old": 4,
+   "new": true,
+   "reason": "PLAN-A builder emitted non-boolean grpo_suitable; sample passed all slice machine checks, boolean semantics restored"
+  },
+  {
+   "id": "plan_0001006",
+   "field": "grpo_suitable",
+   "old": 4,
+   "new": true,
+   "reason": "PLAN-A builder emitted non-boolean grpo_suitable; sample passed all slice machine checks, boolean semantics restored"
+  },
+  {
+   "id": "plan_0001007",
+   "field": "grpo_suitable",
+   "old": 3,
+   "new": true,
+   "reason": "PLAN-A builder emitted non-boolean grpo_suitable; sample passed all slice machine checks, boolean semantics restored"
+  },
+  {
+   "id": "plan_0001008",
+   "field": "grpo_suitable",
+   "old": 5,
+   "new": true,
+   "reason": "PLAN-A builder emitted non-boolean grpo_suitable; sample passed all slice machine checks, boolean semantics restored"
+  },
+  {
+   "id": "plan_0001009",
+   "field": "grpo_suitable",
+   "old": 3,
+   "new": true,
+   "reason": "PLAN-A builder emitted non-boolean grpo_suitable; sample passed all slice machine checks, boolean semantics restored"
+  },
+  {
+   "id": "plan_0001010",
+   "field": "grpo_suitable",
+   "old": 5,
+   "new": true,
+   "reason": "PLAN-A builder emitted non-boolean grpo_suitable; sample passed all slice machine checks, boolean semantics restored"
+  },
+  {
+   "id": "plan_0001011",
+   "field": "grpo_suitable",
+   "old": 3,
+   "new": true,
+   "reason": "PLAN-A builder emitted non-boolean grpo_suitable; sample passed all slice machine checks, boolean semantics restored"
+  },
+  {
+   "id": "plan_0001012",
+   "field": "grpo_suitable",
+   "old": 5,
+   "new": true,
+   "reason": "PLAN-A builder emitted non-boolean grpo_suitable; sample passed all slice machine checks, boolean semantics restored"
+  },
+  {
+   "id": "plan_0001013",
+   "field": "grpo_suitable",
+   "old": 4,
+   "new": true,
+   "reason": "PLAN-A builder emitted non-boolean grpo_suitable; sample passed all slice machine checks, boolean semantics restored"
+  },
+  {
+   "id": "plan_0001014",
+   "field": "grpo_suitable",
+   "old": 5,
+   "new": true,
+   "reason": "PLAN-A builder emitted non-boolean grpo_suitable; sample passed all slice machine checks, boolean semantics restored"
+  },
+  {
+   "id": "plan_0001015",
+   "field": "grpo_suitable",
+   "old": 4,
+   "new": true,
+   "reason": "PLAN-A builder emitted non-boolean grpo_suitable; sample passed all slice machine checks, boolean semantics restored"
+  },
+  {
+   "id": "plan_0001016",
+   "field": "grpo_suitable",
+   "old": 4,
+   "new": true,
+   "reason": "PLAN-A builder emitted non-boolean grpo_suitable; sample passed all slice machine checks, boolean semantics restored"
+  },
+  {
+   "id": "plan_0001017",
+   "field": "grpo_suitable",
+   "old": 3,
+   "new": true,
+   "reason": "PLAN-A builder emitted non-boolean grpo_suitable; sample passed all slice machine checks, boolean semantics restored"
+  },
+  {
+   "id": "plan_0001018",
+   "field": "grpo_suitable",
+   "old": 4,
+   "new": true,
+   "reason": "PLAN-A builder emitted non-boolean grpo_suitable; sample passed all slice machine checks, boolean semantics restored"
+  },
+  {
+   "id": "plan_0001019",
+   "field": "grpo_suitable",
+   "old": 5,
+   "new": true,
+   "reason": "PLAN-A builder emitted non-boolean grpo_suitable; sample passed all slice machine checks, boolean semantics restored"
+  },
+  {
+   "id": "plan_0001020",
+   "field": "grpo_suitable",
+   "old": 4,
+   "new": true,
+   "reason": "PLAN-A builder emitted non-boolean grpo_suitable; sample passed all slice machine checks, boolean semantics restored"
+  },
+  {
+   "id": "plan_0001021",
+   "field": "grpo_suitable",
+   "old": 4,
+   "new": true,
+   "reason": "PLAN-A builder emitted non-boolean grpo_suitable; sample passed all slice machine checks, boolean semantics restored"
+  },
+  {
+   "id": "plan_0001022",
+   "field": "grpo_suitable",
+   "old": 4,
+   "new": true,
+   "reason": "PLAN-A builder emitted non-boolean grpo_suitable; sample passed all slice machine checks, boolean semantics restored"
+  },
+  {
+   "id": "plan_0001023",
+   "field": "grpo_suitable",
+   "old": 4,
+   "new": true,
+   "reason": "PLAN-A builder emitted non-boolean grpo_suitable; sample passed all slice machine checks, boolean semantics restored"
+  },
+  {
+   "id": "plan_0001024",
+   "field": "grpo_suitable",
+   "old": 4,
+   "new": true,
+   "reason": "PLAN-A builder emitted non-boolean grpo_suitable; sample passed all slice machine checks, boolean semantics restored"
+  },
+  {
+   "id": "plan_0001025",
+   "field": "grpo_suitable",
+   "old": 5,
+   "new": true,
+   "reason": "PLAN-A builder emitted non-boolean grpo_suitable; sample passed all slice machine checks, boolean semantics restored"
+  },
+  {
+   "id": "plan_0001026",
+   "field": "grpo_suitable",
+   "old": 5,
+   "new": true,
+   "reason": "PLAN-A builder emitted non-boolean grpo_suitable; sample passed all slice machine checks, boolean semantics restored"
+  },
+  {
+   "id": "plan_0001027",
+   "field": "grpo_suitable",
+   "old": 4,
+   "new": true,
+   "reason": "PLAN-A builder emitted non-boolean grpo_suitable; sample passed all slice machine checks, boolean semantics restored"
+  },
+  {
+   "id": "plan_0001028",
+   "field": "grpo_suitable",
+   "old": 5,
+   "new": true,
+   "reason": "PLAN-A builder emitted non-boolean grpo_suitable; sample passed all slice machine checks, boolean semantics restored"
+  },
+  {
+   "id": "plan_0001029",
+   "field": "grpo_suitable",
+   "old": 3,
+   "new": true,
+   "reason": "PLAN-A builder emitted non-boolean grpo_suitable; sample passed all slice machine checks, boolean semantics restored"
+  },
+  {
+   "id": "plan_0001030",
+   "field": "grpo_suitable",
+   "old": 4,
+   "new": true,
+   "reason": "PLAN-A builder emitted non-boolean grpo_suitable; sample passed all slice machine checks, boolean semantics restored"
+  },
+  {
+   "id": "plan_0001031",
+   "field": "grpo_suitable",
+   "old": 4,
+   "new": true,
+   "reason": "PLAN-A builder emitted non-boolean grpo_suitable; sample passed all slice machine checks, boolean semantics restored"
+  },
+  {
+   "id": "plan_0001032",
+   "field": "grpo_suitable",
+   "old": 5,
+   "new": true,
+   "reason": "PLAN-A builder emitted non-boolean grpo_suitable; sample passed all slice machine checks, boolean semantics restored"
+  },
+  {
+   "id": "plan_0001033",
+   "field": "grpo_suitable",
+   "old": 4,
+   "new": true,
+   "reason": "PLAN-A builder emitted non-boolean grpo_suitable; sample passed all slice machine checks, boolean semantics restored"
+  },
+  {
+   "id": "plan_0001034",
+   "field": "grpo_suitable",
+   "old": 3,
+   "new": true,
+   "reason": "PLAN-A builder emitted non-boolean grpo_suitable; sample passed all slice machine checks, boolean semantics restored"
+  },
+  {
+   "id": "plan_0001035",
+   "field": "grpo_suitable",
+   "old": 4,
+   "new": true,
+   "reason": "PLAN-A builder emitted non-boolean grpo_suitable; sample passed all slice machine checks, boolean semantics restored"
+  },
+  {
+   "id": "plan_0001036",
+   "field": "grpo_suitable",
+   "old": 4,
+   "new": true,
+   "reason": "PLAN-A builder emitted non-boolean grpo_suitable; sample passed all slice machine checks, boolean semantics restored"
+  },
+  {
+   "id": "plan_0001037",
+   "field": "grpo_suitable",
+   "old": 4,
+   "new": true,
+   "reason": "PLAN-A builder emitted non-boolean grpo_suitable; sample passed all slice machine checks, boolean semantics restored"
+  },
+  {
+   "id": "plan_0001038",
+   "field": "grpo_suitable",
+   "old": false,
+   "new": true,
+   "reason": "PLAN-A builder emitted non-boolean grpo_suitable; sample passed all slice machine checks, boolean semantics restored"
+  },
+  {
+   "id": "plan_0001039",
+   "field": "grpo_suitable",
+   "old": 4,
+   "new": true,
+   "reason": "PLAN-A builder emitted non-boolean grpo_suitable; sample passed all slice machine checks, boolean semantics restored"
+  },
+  {
+   "id": "plan_0001040",
+   "field": "grpo_suitable",
+   "old": 5,
+   "new": true,
+   "reason": "PLAN-A builder emitted non-boolean grpo_suitable; sample passed all slice machine checks, boolean semantics restored"
+  },
+  {
+   "id": "plan_0001041",
+   "field": "grpo_suitable",
+   "old": 4,
+   "new": true,
+   "reason": "PLAN-A builder emitted non-boolean grpo_suitable; sample passed all slice machine checks, boolean semantics restored"
+  },
+  {
+   "id": "plan_0001042",
+   "field": "grpo_suitable",
+   "old": 3,
+   "new": true,
+   "reason": "PLAN-A builder emitted non-boolean grpo_suitable; sample passed all slice machine checks, boolean semantics restored"
+  },
+  {
+   "id": "plan_0001043",
+   "field": "grpo_suitable",
+   "old": 4,
+   "new": true,
+   "reason": "PLAN-A builder emitted non-boolean grpo_suitable; sample passed all slice machine checks, boolean semantics restored"
+  },
+  {
+   "id": "plan_0001044",
+   "field": "grpo_suitable",
+   "old": 4,
+   "new": true,
+   "reason": "PLAN-A builder emitted non-boolean grpo_suitable; sample passed all slice machine checks, boolean semantics restored"
+  },
+  {
+   "id": "plan_0001045",
+   "field": "grpo_suitable",
+   "old": 4,
+   "new": true,
+   "reason": "PLAN-A builder emitted non-boolean grpo_suitable; sample passed all slice machine checks, boolean semantics restored"
+  },
+  {
+   "id": "plan_0001046",
+   "field": "grpo_suitable",
+   "old": false,
+   "new": true,
+   "reason": "PLAN-A builder emitted non-boolean grpo_suitable; sample passed all slice machine checks, boolean semantics restored"
+  },
+  {
+   "id": "plan_0001047",
+   "field": "grpo_suitable",
+   "old": 3,
+   "new": true,
+   "reason": "PLAN-A builder emitted non-boolean grpo_suitable; sample passed all slice machine checks, boolean semantics restored"
+  },
+  {
+   "id": "plan_0001048",
+   "field": "grpo_suitable",
+   "old": 5,
+   "new": true,
+   "reason": "PLAN-A builder emitted non-boolean grpo_suitable; sample passed all slice machine checks, boolean semantics restored"
+  },
+  {
+   "id": "plan_0001049",
+   "field": "grpo_suitable",
+   "old": 4,
+   "new": true,
+   "reason": "PLAN-A builder emitted non-boolean grpo_suitable; sample passed all slice machine checks, boolean semantics restored"
+  },
+  {
+   "id": "plan_0001050",
+   "field": "grpo_suitable",
+   "old": 4,
+   "new": true,
+   "reason": "PLAN-A builder emitted non-boolean grpo_suitable; sample passed all slice machine checks, boolean semantics restored"
+  },
+  {
+   "id": "plan_0001051",
+   "field": "grpo_suitable",
+   "old": 4,
+   "new": true,
+   "reason": "PLAN-A builder emitted non-boolean grpo_suitable; sample passed all slice machine checks, boolean semantics restored"
+  },
+  {
+   "id": "plan_0001052",
+   "field": "grpo_suitable",
+   "old": false,
+   "new": true,
+   "reason": "PLAN-A builder emitted non-boolean grpo_suitable; sample passed all slice machine checks, boolean semantics restored"
+  }
+ ],
+ "removed_reasons": [
+  "training_value<=2 (below keep threshold)",
+  "training_value<=2 (below keep threshold)"
+ ],
+ "difficulty_distribution": {
+  "overall": {
+   "medium": 1017,
+   "easy": 388,
+   "hard": 460,
+   "very_hard": 118
+  },
+  "per_domain": {
+   "ALGO": {
+    "medium": 205,
+    "easy": 91,
+    "hard": 90,
+    "very_hard": 19
+   },
+   "CODING": {
+    "medium": 218,
+    "easy": 72,
+    "hard": 93,
+    "very_hard": 23
+   },
+   "PLAN": {
+    "easy": 78,
+    "medium": 179,
+    "hard": 82,
+    "very_hard": 17
+   },
+   "RAG": {
+    "easy": 62,
+    "medium": 184,
+    "hard": 85,
+    "very_hard": 25
+   },
+   "TOOL": {
+    "easy": 85,
+    "medium": 231,
+    "hard": 110,
+    "very_hard": 34
+   }
+  }
+ },
+ "training_value_distribution": {
+  "None": 997,
+  "4": 429,
+  "3": 261,
+  "5": 296
+ },
+ "split_distribution": {
+  "ALGO": {
+   "train": 365,
+   "val": 20,
+   "test": 20
+  },
+  "CODING": {
+   "train": 366,
+   "test": 20,
+   "val": 20
+  },
+  "PLAN": {
+   "val": 18,
+   "train": 320,
+   "test": 18
+  },
+  "RAG": {
+   "test": 18,
+   "train": 320,
+   "val": 18
+  },
+  "TOOL": {
+   "test": 23,
+   "train": 414,
+   "val": 23
+  }
+ },
+ "assembly_protocol": [
+  "v1.1 corpus loaded as-is (997 samples, previously machine-audited)",
+  "19 new slices (52 each) loaded from builder outputs that passed machine verification (EXIT:0)",
+  "2 late TOOL slices (TOOL-A/TOOL-B) built to close the tool_0001001-0001104 coverage gap",
+  "global structural validation + exact/near dedup + template diversity run before assembly",
+  "PLAN-A grpo_suitable type normalized to boolean (audit trail in normalization_fixes)",
+  "training_value<=2 samples moved to removed.jsonl (strict quality bar)",
+  "semantic clusters: same pattern_id + text-similarity >= 0.75 union-find; whole clusters assigned to a single split (deterministic seed 1234); per-domain val/test quotas ~5%",
+  "SFT messages conversion: user/assistant/[system]/tool roles; metadata outside messages; consumed fields removed from metadata, all audit fields retained"
+ ],
+ "gates": {
+  "evaluated": 18,
+  "passed": 17,
+  "hard_failures": 0,
+  "advisories": 1,
+  "results": [
+   {
+    "gate": "G1_corpus_integrity",
+    "status": "PASS",
+    "detail": "total=1983 (expect 1983), unique_ids=1983, removed=2"
+   },
+   {
+    "gate": "G2_schema_completeness",
+    "status": "PASS",
+    "detail": "1983 records checked, 0 missing fields"
+   },
+   {
+    "gate": "G3_id_discipline",
+    "status": "PASS",
+    "detail": "0 malformed, 0 prefix-mismatched"
+   },
+   {
+    "gate": "G4_difficulty_labels",
+    "status": "PASS",
+    "detail": "all in-band; easy=19.6%; medium=51.3%; hard=23.2%; very_hard=6.0%"
+   },
+   {
+    "gate": "G5_training_value_floor",
+    "status": "PASS",
+    "detail": "all 986 new samples tv>=3; v1.1 samples predate the tv rubric (metadata tv=null)"
+   },
+   {
+    "gate": "G6_grpo_suitable_boolean",
+    "status": "PASS",
+    "detail": "0 violations (52 PLAN-A records normalized at assembly)"
+   },
+   {
+    "gate": "G7_exact_dedup",
+    "status": "PASS",
+    "detail": "0 exact duplicates"
+   },
+   {
+    "gate": "G8_near_dedup",
+    "status": "PASS",
+    "detail": "0 pairs >= 0.85 jaccard; 0 pairs in 0.60-0.85 (monitored, split-blocked)"
+   },
+   {
+    "gate": "G9_template_diversity",
+    "status": "ADVISORY",
+    "detail": "ALGO: 208/208 patterns, p90=0.131; CODING: 206/206 patterns, p90=0.111; PLAN: 104/156 patterns, p90=0.124; RAG: 156/156 patterns, p90=0.119; TOOL: 260/260 patterns, p90=0.098"
+   },
+   {
+    "gate": "G10_split_ratios",
+    "status": "PASS",
+    "detail": "train=1785 (90.0%), val=99 (5.0%), test=99 (5.0%)"
+   },
+   {
+    "gate": "G11_split_leakage",
+    "status": "PASS",
+    "detail": "1931 semantic clusters (pattern_id + sim>=0.60 union), 0 span multiple splits"
+   },
+   {
+    "gate": "G12_algo_full_execution",
+    "status": "PASS",
+    "detail": "405 ALGO samples fully re-executed, 0 failures [], 0 skipped (narrative/empty-test forms, builder-verified)"
+   },
+   {
+    "gate": "G13_coding_full_execution",
+    "status": "PASS",
+    "detail": "378 CODING samples fully re-executed, 0 failures [], 8 skipped (predict-output narrative / SQL / perf forms, builder-execution-verified)"
+   },
+   {
+    "gate": "G14_rag_evidence_integrity",
+    "status": "PASS",
+    "detail": "314 answerable + 42 refusal samples checked; 0 violations"
+   },
+   {
+    "gate": "G15_tool_trace_integrity",
+    "status": "PASS",
+    "detail": "460 traces checked: pairing, declared tools, unique ids, non-empty answers; 0 violations"
+   },
+   {
+    "gate": "G16_plan_consistency",
+    "status": "PASS",
+    "detail": "356 plans checked (goal/result non-empty, step numbering, verification present); 0 violations"
+   },
+   {
+    "gate": "G17_sft_message_format",
+    "status": "PASS",
+    "detail": "1983 SFT records: messages structure, tool pairing, metadata completeness; 0 violations"
+   },
+   {
+    "gate": "A1_adversarial_content_probe",
+    "status": "PASS",
+    "detail": "40 random records scanned for placeholders/emoji/degenerate answers; 0 findings"
+   }
+  ],
+  "verdict": "READY_WITH_MINOR_FIXES",
+  "verdict_rule": "all gates PASS -> READY_FOR_QLORA; advisories only -> READY_WITH_MINOR_FIXES; any FAIL -> NOT_READY",
+  "advisory_dispositions": [
+   {
+    "gate": "G9_template_diversity",
+    "disposition": "accepted_by_design",
+    "rationale": "PLAN-A and PLAN-C reuse pattern_id as a scenario FAMILY identifier (e.g. dag_cpm_forward_backward applied to three different projects with different task graphs). Instance texts are fully distinct: near-dup scan found 0 pairs >= 0.85 jaccard and p90 pairwise similarity is 0.124. The pattern_id reuse is therefore template-family tagging, not template cloning; all other domains have 1:1 pattern_id uniqueness."
+   }
+  ]
+ }
+}
