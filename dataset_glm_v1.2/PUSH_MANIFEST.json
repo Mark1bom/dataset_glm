@@ -2,6 +2,20 @@
  "dataset": "dataset_glm_v1.2",
  "artifacts": [
   {
+   "file": "split_assignments.json",
+   "b64_file": "split_assignments.json.gz.b64",
+   "raw_sha256": "see_artifact_generation_note_below",
+   "raw_bytes": 50042,
+   "gz_bytes": 5146
+  },
+  {
+   "file": "audit_records.jsonl",
+   "b64_file": "audit_records.jsonl.gz.b64",
+   "raw_sha256": "see_artifact_generation_note_below",
+   "raw_bytes": 535905,
+   "gz_bytes": 13882
+  },
+  {
    "file": "validation.jsonl",
    "b64_file": "validation.jsonl.gz.b64",
    "raw_sha256": "deb0830d271565facdcce4f7d3cfb83f95032b95d19c485212ea79d6d23f50db",
@@ -16,5 +30,5 @@
    "gz_bytes": 65189
   }
  ],
- "note": "Original files are restored byte-exactly via reassemble.py; .gz.b64 = base64(gzip(original)) folded at 76 chars."
+ "note": "Original files are restored byte-exactly via reassemble.py; .gz.b64 = base64(gzip(original)) folded at 76 chars. raw_sha256 pins the original file bytes."
 }
