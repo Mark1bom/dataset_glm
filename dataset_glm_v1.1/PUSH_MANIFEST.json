@@ -1,0 +1,55 @@
+{
+ "dataset": "dataset_glm_v1.1",
+ "artifacts": [
+  {
+   "file": "audit_records.jsonl",
+   "b64_file": "audit_records.jsonl.gz.b64",
+   "raw_sha256": "43c3f2d8514ad438605785f205899aee0a6ce90b91bf5358dae51b67f95cc79d",
+   "raw_bytes": 673774,
+   "gz_bytes": 59779
+  },
+  {
+   "file": "RAG-0001.jsonl",
+   "b64_file": "RAG-0001.jsonl.gz.b64",
+   "raw_sha256": "7628d875c17c74db75f421613882be3594aadd19c98acc0c172ab6f282cf4e46",
+   "raw_bytes": 273447,
+   "gz_bytes": 65529
+  },
+  {
+   "file": "fixed.jsonl",
+   "b64_file": "fixed.jsonl.gz.b64",
+   "raw_sha256": "f93ca043130bc8b848cd368a548460a8d13fbaeab4caadfe9861121d054b7e1f",
+   "raw_bytes": 424514,
+   "gz_bytes": 74376
+  },
+  {
+   "file": "TOOL-0001.jsonl",
+   "b64_file": "TOOL-0001.jsonl.gz.b64",
+   "raw_sha256": "4048eae705d9cd94ba0a361938346205b88cd30558699273ac5b84665b5a555f",
+   "raw_bytes": 407466,
+   "gz_bytes": 90476
+  },
+  {
+   "file": "ALGO-0001.jsonl",
+   "b64_file": "ALGO-0001.jsonl.gz.b64",
+   "raw_sha256": "ac4e64de68e0382d6bd44511f6dd8227378e3524a5ec66ecfdc7a23bed5f254f",
+   "raw_bytes": 380464,
+   "gz_bytes": 109070
+  },
+  {
+   "file": "PLAN-0001.jsonl",
+   "b64_file": "PLAN-0001.jsonl.gz.b64",
+   "raw_sha256": "4d117dd74a09d9bb649b11e961f1e7204f5c0d1f487d2b80831e86b84781094a",
+   "raw_bytes": 411844,
+   "gz_bytes": 126546
+  },
+  {
+   "file": "CODING-0001.jsonl",
+   "b64_file": "CODING-0001.jsonl.gz.b64",
+   "raw_sha256": "3234861e399d2ddaa7936d94d1179349be1555078f96700d1077a85f8c087a6b",
+   "raw_bytes": 547987,
+   "gz_bytes": 158933
+  }
+ ],
+ "note": "Restoration from verified local copy (nothing regenerated). Artifacts pushed progressively; reassemble.py skips entries whose .gz.b64 has not been pushed yet. raw_sha256 pins original bytes."
+}
