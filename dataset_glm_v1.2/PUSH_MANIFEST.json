@@ -35,7 +35,7 @@
   },
   {
    "file": "ALGO-0001.jsonl",
-   "b64_file": ["ALGO-0001.jsonl.xz.b64.part1", "ALGO-0001.jsonl.xz.b64.part2", "ALGO-0001.jsonl.xz.b64.part3", "ALGO-0001.jsonl.xz.b64.part4"],
+   "b64_file": ["ALGO-0001.jsonl.xz.b64.part1", "ALGO-0001.jsonl.xz.b64.part2", "ALGO-0001.jsonl.xz.b64.part3", "ALGO-0001.jsonl.xz.b64.part4", "ALGO-0001.jsonl.xz.b64.part5", "ALGO-0001.jsonl.xz.b64.part6", "ALGO-0001.jsonl.xz.b64.part7", "ALGO-0001.jsonl.xz.b64.part8", "ALGO-0001.jsonl.xz.b64.part9", "ALGO-0001.jsonl.xz.b64.part10", "ALGO-0001.jsonl.xz.b64.part11", "ALGO-0001.jsonl.xz.b64.part12"],
    "raw_sha256": "9e86cb22998ea4fea9e68ee9c6d9537b0f1862628f0129c6a05ceffa1e14f495",
    "raw_bytes": 866452,
    "codec": "xz",
@@ -43,7 +43,7 @@
   },
   {
    "file": "CODING-0001.jsonl",
-   "b64_file": ["CODING-0001.jsonl.xz.b64.part1", "CODING-0001.jsonl.xz.b64.part2", "CODING-0001.jsonl.xz.b64.part3", "CODING-0001.jsonl.xz.b64.part4", "CODING-0001.jsonl.xz.b64.part5"],
+   "b64_file": ["CODING-0001.jsonl.xz.b64.part1", "CODING-0001.jsonl.xz.b64.part2", "CODING-0001.jsonl.xz.b64.part3", "CODING-0001.jsonl.xz.b64.part4", "CODING-0001.jsonl.xz.b64.part5", "CODING-0001.jsonl.xz.b64.part6", "CODING-0001.jsonl.xz.b64.part7", "CODING-0001.jsonl.xz.b64.part8", "CODING-0001.jsonl.xz.b64.part9", "CODING-0001.jsonl.xz.b64.part10", "CODING-0001.jsonl.xz.b64.part11", "CODING-0001.jsonl.xz.b64.part12", "CODING-0001.jsonl.xz.b64.part13", "CODING-0001.jsonl.xz.b64.part14"],
    "raw_sha256": "8419461df9bc3793291f4e3f1649c92fc4914af05fdb2aa1c8bb6805283a5c9c",
    "raw_bytes": 1030384,
    "codec": "xz",
@@ -51,7 +51,7 @@
   },
   {
    "file": "PLAN-0001.jsonl",
-   "b64_file": ["PLAN-0001.jsonl.xz.b64.part1", "PLAN-0001.jsonl.xz.b64.part2", "PLAN-0001.jsonl.xz.b64.part3", "PLAN-0001.jsonl.xz.b64.part4"],
+   "b64_file": ["PLAN-0001.jsonl.xz.b64.part1", "PLAN-0001.jsonl.xz.b64.part2", "PLAN-0001.jsonl.xz.b64.part3", "PLAN-0001.jsonl.xz.b64.part4", "PLAN-0001.jsonl.xz.b64.part5", "PLAN-0001.jsonl.xz.b64.part6", "PLAN-0001.jsonl.xz.b64.part7", "PLAN-0001.jsonl.xz.b64.part8", "PLAN-0001.jsonl.xz.b64.part9", "PLAN-0001.jsonl.xz.b64.part10", "PLAN-0001.jsonl.xz.b64.part11", "PLAN-0001.jsonl.xz.b64.part12"],
    "raw_sha256": "8073f1f431bd9272dd32a5400038d9e65d8a5364075ecd33d811d5dcd7ce4183",
    "raw_bytes": 760874,
    "codec": "xz",
@@ -59,7 +59,7 @@
   },
   {
    "file": "RAG-0001.jsonl",
-   "b64_file": ["RAG-0001.jsonl.xz.b64.part1", "RAG-0001.jsonl.xz.b64.part2"],
+   "b64_file": ["RAG-0001.jsonl.xz.b64.part1", "RAG-0001.jsonl.xz.b64.part2", "RAG-0001.jsonl.xz.b64.part3", "RAG-0001.jsonl.xz.b64.part4", "RAG-0001.jsonl.xz.b64.part5", "RAG-0001.jsonl.xz.b64.part6", "RAG-0001.jsonl.xz.b64.part7"],
    "raw_sha256": "7b39ce72d957d1b86be909cfec1e5ec5a2ea1be32e631dd422d549908f883f12",
    "raw_bytes": 551644,
    "codec": "xz",
@@ -67,12 +67,12 @@
   },
   {
    "file": "TOOL-0001.jsonl",
-   "b64_file": ["TOOL-0001.jsonl.xz.b64.part1", "TOOL-0001.jsonl.xz.b64.part2", "TOOL-0001.jsonl.xz.b64.part3", "TOOL-0001.jsonl.xz.b64.part4"],
+   "b64_file": ["TOOL-0001.jsonl.xz.b64.part1", "TOOL-0001.jsonl.xz.b64.part2", "TOOL-0001.jsonl.xz.b64.part3", "TOOL-0001.jsonl.xz.b64.part4", "TOOL-0001.jsonl.xz.b64.part5", "TOOL-0001.jsonl.xz.b64.part6", "TOOL-0001.jsonl.xz.b64.part7", "TOOL-0001.jsonl.xz.b64.part8", "TOOL-0001.jsonl.xz.b64.part9", "TOOL-0001.jsonl.xz.b64.part10", "TOOL-0001.jsonl.xz.b64.part11", "TOOL-0001.jsonl.xz.b64.part12"],
    "raw_sha256": "ade19dd5fd79337a65c5806dd7f754e85a5b316a8ac7d5179768371da5439b0f",
    "raw_bytes": 1182890,
    "codec": "xz",
    "status": "pending"
   }
  ],
- "note": "Original files are restored byte-exactly via reassemble.py (codec auto-detected: gzip or xz; base64 folded at 76 chars; artifacts may be split into ordered .partN files). raw_sha256 pins the original file bytes. train.jsonl is NOT shipped separately: rebuild with make_splits.py from the five domain files + split_assignments.json (byte-identical output)."
+ "note": "Original files are restored byte-exactly via reassemble.py (codec auto-detected: gzip or xz; base64 folded at 76 chars; chunk parts ~24.5KB each). raw_sha256 pins the original file bytes. train.jsonl is NOT shipped separately: rebuild with make_splits.py from the five domain files + split_assignments.json (byte-identical output)."
 }
