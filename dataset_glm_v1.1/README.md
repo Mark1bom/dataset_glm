@@ -18,6 +18,23 @@ Produced by a deep semantic and executable audit of dataset_glm v1 (1000 example
 | `audit_records.jsonl` | 1000 per-example audit records (decision, severity, confidence, validation method, difficulty recalibration, training_value) |
 | `audit_report.json` | Aggregate statistics and quality gates |
 
+## Restoration status (honest record)
+
+At v1.2 release time the repository tree contained only `README.md`, `audit_report.json` and
+`removed.jsonl` from this directory; the five domain JSONL files, `fixed.jsonl` and
+`audit_records.jsonl` had been lost from the repo while remaining intact in the build sandbox.
+Nothing was regenerated or fabricated: restoration uses the verified local copies, shipped as
+SHA-256-pinned `base64(gzip(...))` artifacts (`.gz.b64`) because the available push channel
+cannot carry multi-hundred-KB text files verbatim.
+
+To restore the original files byte-exactly after the artifacts land:
+
+    python3 reassemble.py .
+
+`PUSH_MANIFEST.json` pins the SHA-256 of every original file; `reassemble.py` verifies each
+checksum and skips artifacts that have not been pushed yet. The complete corpus is also
+available as `dataset_glm_v1.1_recovery_bundle.zip` from the build workspace.
+
 ## Audit method
 
 - All ALGO/CODING solutions re-executed with provided tests; independent brute-force oracles written from problem statements, cross-checked on 100–300 randomized inputs per example; ~400 additional adversarial probes (coding pitfalls).
