@@ -1,0 +1,20 @@
+{
+ "dataset": "dataset_glm_v1.2",
+ "artifacts": [
+  {
+   "file": "validation.jsonl",
+   "b64_file": "validation.jsonl.gz.b64",
+   "raw_sha256": "deb0830d271565facdcce4f7d3cfb83f95032b95d19c485212ea79d6d23f50db",
+   "raw_bytes": 248502,
+   "gz_bytes": 60686
+  },
+  {
+   "file": "test.jsonl",
+   "b64_file": "test.jsonl.gz.b64",
+   "raw_sha256": "c6eea71ac1253397442ad9f5d87c6eb622ee6671851299c748e2dc5480595cef",
+   "raw_bytes": 268575,
+   "gz_bytes": 65189
+  }
+ ],
+ "note": "Original files are restored byte-exactly via reassemble.py; .gz.b64 = base64(gzip(original)) folded at 76 chars."
+}
