@@ -6,29 +6,73 @@
    "b64_file": "split_assignments.json.gz.b64",
    "raw_sha256": "fe64ff08cbc1b5770455da014a0943517a33f97a5294bf0ef0bd8127fd91dffc",
    "raw_bytes": 50042,
-   "gz_bytes": 5154
+   "codec": "gzip",
+   "status": "pushed"
   },
   {
    "file": "audit_records.jsonl",
    "b64_file": "audit_records.jsonl.gz.b64",
    "raw_sha256": "988ac810f9d2ed58721b7b3200bb397595ba37992425b1833e21ebdb0cd37aa9",
    "raw_bytes": 535905,
-   "gz_bytes": 13906
-  },
-  {
-   "file": "validation.jsonl",
-   "b64_file": "validation.jsonl.gz.b64",
-   "raw_sha256": "deb0830d271565facdcce4f7d3cfb83f95032b95d19c485212ea79d6d23f50db",
-   "raw_bytes": 248502,
-   "gz_bytes": 60686
+   "codec": "gzip",
+   "status": "pushed"
   },
   {
    "file": "test.jsonl",
    "b64_file": "test.jsonl.gz.b64",
    "raw_sha256": "c6eea71ac1253397442ad9f5d87c6eb622ee6671851299c748e2dc5480595cef",
    "raw_bytes": 268575,
-   "gz_bytes": 65189
+   "codec": "gzip",
+   "status": "pushed"
+  },
+  {
+   "file": "validation.jsonl",
+   "b64_file": ["validation.jsonl.xz.b64.part1", "validation.jsonl.xz.b64.part2", "validation.jsonl.xz.b64.part3"],
+   "raw_sha256": "deb0830d271565facdcce4f7d3cfb83f95032b95d19c485212ea79d6d23f50db",
+   "raw_bytes": 248502,
+   "codec": "xz",
+   "status": "pushed"
+  },
+  {
+   "file": "ALGO-0001.jsonl",
+   "b64_file": ["ALGO-0001.jsonl.xz.b64.part1", "ALGO-0001.jsonl.xz.b64.part2", "ALGO-0001.jsonl.xz.b64.part3", "ALGO-0001.jsonl.xz.b64.part4"],
+   "raw_sha256": "9e86cb22998ea4fea9e68ee9c6d9537b0f1862628f0129c6a05ceffa1e14f495",
+   "raw_bytes": 866452,
+   "codec": "xz",
+   "status": "pending"
+  },
+  {
+   "file": "CODING-0001.jsonl",
+   "b64_file": ["CODING-0001.jsonl.xz.b64.part1", "CODING-0001.jsonl.xz.b64.part2", "CODING-0001.jsonl.xz.b64.part3", "CODING-0001.jsonl.xz.b64.part4", "CODING-0001.jsonl.xz.b64.part5"],
+   "raw_sha256": "8419461df9bc3793291f4e3f1649c92fc4914af05fdb2aa1c8bb6805283a5c9c",
+   "raw_bytes": 1030384,
+   "codec": "xz",
+   "status": "pending"
+  },
+  {
+   "file": "PLAN-0001.jsonl",
+   "b64_file": ["PLAN-0001.jsonl.xz.b64.part1", "PLAN-0001.jsonl.xz.b64.part2", "PLAN-0001.jsonl.xz.b64.part3", "PLAN-0001.jsonl.xz.b64.part4"],
+   "raw_sha256": "8073f1f431bd9272dd32a5400038d9e65d8a5364075ecd33d811d5dcd7ce4183",
+   "raw_bytes": 760874,
+   "codec": "xz",
+   "status": "pending"
+  },
+  {
+   "file": "RAG-0001.jsonl",
+   "b64_file": ["RAG-0001.jsonl.xz.b64.part1", "RAG-0001.jsonl.xz.b64.part2"],
+   "raw_sha256": "7b39ce72d957d1b86be909cfec1e5ec5a2ea1be32e631dd422d549908f883f12",
+   "raw_bytes": 551644,
+   "codec": "xz",
+   "status": "pending"
+  },
+  {
+   "file": "TOOL-0001.jsonl",
+   "b64_file": ["TOOL-0001.jsonl.xz.b64.part1", "TOOL-0001.jsonl.xz.b64.part2", "TOOL-0001.jsonl.xz.b64.part3", "TOOL-0001.jsonl.xz.b64.part4"],
+   "raw_sha256": "ade19dd5fd79337a65c5806dd7f754e85a5b316a8ac7d5179768371da5439b0f",
+   "raw_bytes": 1182890,
+   "codec": "xz",
+   "status": "pending"
   }
  ],
- "note": "Original files are restored byte-exactly via reassemble.py; .gz.b64 = base64(gzip(original)) folded at 76 chars. raw_sha256 pins the original file bytes."
+ "note": "Original files are restored byte-exactly via reassemble.py (codec auto-detected: gzip or xz; base64 folded at 76 chars; artifacts may be split into ordered .partN files). raw_sha256 pins the original file bytes. train.jsonl is NOT shipped separately: rebuild with make_splits.py from the five domain files + split_assignments.json (byte-identical output)."
 }
