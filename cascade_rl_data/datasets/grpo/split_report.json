@@ -1,0 +1,17 @@
+{
+  "source": "datasets/grpo/grpo_all.jsonl",
+  "seed": 42,
+  "val_fraction": 0.05,
+  "train": 7277,
+  "validation": 367,
+  "by_domain_train": {
+    "ALGO": 1508,
+    "CODING": 1411,
+    "PLAN": 1894,
+    "RAG": 1895,
+    "TOOL": 569
+  },
+  "contamination_vs_evaluation": 0,
+  "train_file": "datasets/grpo/grpo_train.jsonl",
+  "validation_file": "datasets/grpo/grpo_validation.jsonl"
+}

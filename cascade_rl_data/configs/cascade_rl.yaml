@@ -1,0 +1,106 @@
+# Cascade RL experiment configuration
+# Verified against TRL main docs (2025-12): DPOConfig(beta, max_length,
+# loss_type∈{sigmoid,ipo,robust,...}), GRPOConfig(beta, num_generations,
+# max_completion_length, loss_type∈{grpo,dr_grpo,dapo,gspo,sapo},
+# epsilon/epsilon_high, scale_rewards, use_vllm, vllm_mode, temperature).
+
+# ---------------------------------------------------------------- DPO stage
+dpo:
+  model: "LadiesMan69/qwen3-4b-sft-cascadeRL"   # SFT checkpoint
+  dataset: "datasets/dpo/dpo_all_train.jsonl"
+  eval_dataset: "datasets/dpo/dpo_all_validation.jsonl"
+  # --- LoRA / QLoRA (same recipe as the SFT stage) ---
+  load_in_4bit: true
+  lora_r: 32
+  lora_alpha: 64
+  lora_dropout: 0.0
+  lora_target_modules: ["q_proj", "k_proj", "v_proj", "o_proj",
+                        "gate_proj", "up_proj", "down_proj"]
+  # --- DPOConfig ---
+  beta: 0.1                  # KL-ish strength; keep >=0.05 to avoid drift
+  loss_type: "sigmoid"       # canonical DPO; alternatives: ipo, robust
+  max_prompt_length: 1024
+  max_length: 2048           # = SFT max_len; chosen/rejected fit comfortably
+  learning_rate: 5.0e-6      # LoRA-typical; 1e-6 if full-finetuning
+  num_train_epochs: 1
+  per_device_train_batch_size: 2
+  gradient_accumulation_steps: 8   # effective batch 16
+  warmup_ratio: 0.1
+  lr_scheduler_type: "cosine"
+  bf16: true
+  gradient_checkpointing: true
+  optim: "adamw_8bit"
+  logging_steps: 10
+  eval_strategy: "steps"
+  eval_steps: 100
+  save_steps: 100
+  save_total_limit: 3
+  seed: 42
+  output_dir: "outputs/dpo"
+
+# ---------------------------------------------------------------- GRPO stage
+grpo:
+  model: "outputs/dpo"        # DPO checkpoint (cascade) — set to SFT ckpt for
+                              # the SFT+GRPO ablation
+  dataset: "datasets/grpo/grpo_all_train.jsonl"
+  eval_dataset: "datasets/grpo/grpo_all_validation.jsonl"
+  reward_module: "rewards.combined_reward.combined_reward"
+  reward_strategy: "B_regression"   # A_balanced | B_regression | C_preservation | D_adaptive
+  load_in_4bit: true
+  lora_r: 32
+  lora_alpha: 64
+  # --- GRPOConfig ---
+  num_generations: 8
+  max_completion_length: 768
+  max_prompt_length: 1024
+  temperature: 1.0
+  top_p: 1.0
+  beta: 0.01                  # TRL default is 0.0 — SET THIS explicitly to
+                              # keep the reference-model KL constraint
+  epsilon: 0.2
+  epsilon_high: 0.28          # DAPO-style asymmetric clipping
+  loss_type: "dr_grpo"        # unbiased length-normalized loss;
+                              # with scale_rewards=False (Dr. GRPO recipe)
+  scale_rewards: false
+  mask_truncated_completions: true
+  use_vllm: true
+  vllm_mode: "colocate"       # T4/L4 single GPU; "server" for multi-GPU A100
+  vllm_gpu_memory_utilization: 0.25
+  learning_rate: 1.0e-6
+  num_train_epochs: 1
+  per_device_train_batch_size: 8    # must be divisible by num_generations
+  gradient_accumulation_steps: 2
+  bf16: true
+  gradient_checkpointing: true
+  logging_steps: 5
+  save_steps: 50
+  save_total_limit: 5
+  seed: 42
+  output_dir: "outputs/grpo"
+
+# ---------------------------------------------------------------- generation
+generation:
+  seed: 42
+  dpo:
+    mode_synthetic_counts: {ALGO: 2000, CODING: 1200, PLAN: 1500, RAG: 1500, TOOL: 1500}
+    mode_sft: {model: "LadiesMan69/qwen3-4b-sft-cascadeRL", k: 4,
+               temperature: 0.9, top_p: 0.95, min_gap: 0.15, max_new_tokens: 768}
+    recommended: {ALGO: 2000, CODING: 3000, PLAN: 3000, RAG: 2000, TOOL: 2000}  # 12k
+    large: {ALGO: 3000, CODING: 4000, PLAN: 4000, RAG: 2000, TOOL: 2000}        # 15k
+    minimum: {ALGO: 700, CODING: 500, PLAN: 700, RAG: 700, TOOL: 700}           # 3.3k
+  grpo:
+    recommended: {ALGO: 2000, CODING: 2000, PLAN: 2000, RAG: 2000, TOOL: 2000}
+  eval:
+    per_domain: 500   # 2500 total; NEVER used in training
+  smoke:
+    per_domain: 50
+
+# ---------------------------------------------------------------- regression suite
+regression_gates:            # pass/fail criteria for checkpoint selection
+  ALGO:   {metric: pass_at_1,        target_min: 0.35, sft_ref: 0.3846}
+  CODING: {metric: execution_success, target_min: 0.95, sft_ref: 1.00}
+  PLAN:   {metric: constraint_satisfaction, target_min: 0.50, sft_ref: 0.375}
+  RAG:    {metric: faithfulness,     target_min: 0.95, sft_ref: 0.80}
+  TOOL:   {metric: tool_call_accuracy, target_min: 0.15, sft_ref: 0.0833}
+kl_reference: "LadiesMan69/qwen3-4b-sft-cascadeRL"  # every RL stage must stay
+                                                    # close to THIS reference

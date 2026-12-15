@@ -1,0 +1,21 @@
+# ---------- dataset pipeline (runs on CPU, no GPU required) ----------
+# nothing beyond the Python 3.10+ standard library is strictly required
+
+# optional quality-of-life for the pipeline
+pyyaml>=6.0            # configs
+numpy>=1.24            # embeddings dedup layer
+
+# optional semantic dedup layer
+# sentence-transformers>=2.7
+
+# ---------- training (Colab / GPU machine only) ----------
+# torch>=2.3
+# unsloth[colab-new]>=2024.12          # pip install unsloth
+# trl>=0.13                            # DPOTrainer / GRPOTrainer
+# transformers>=4.46
+# datasets>=3.0
+# peft>=0.13
+# accelerate>=1.0
+# bitsandbytes>=0.44                   # 4-bit QLoRA
+# vllm>=0.6.6                          # GRPO fast generation (colocate mode)
+# huggingface_hub>=0.26                # upload_hf.py
