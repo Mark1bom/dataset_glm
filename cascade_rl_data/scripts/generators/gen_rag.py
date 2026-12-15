@@ -148,7 +148,7 @@ def generate(n: int, purpose: str) -> list[Task]:
             import re as _re
             guard = 0
             while guard < 60 and (str(wrong_v) == gt or _re.search(
-                    rf"(?<![\d.]){re.escape(str(wrong_v))}(?![\d])", context)):
+                    rf"(?<![\d.]){_re.escape(str(wrong_v))}(?![\d])", context)):
                 wrong_v = (wrong_v + rng.randint(3, 17)) if isinstance(wrong_v, int) \
                     else f"{wrong_v} branch"
                 guard += 1
