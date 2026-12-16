@@ -1,0 +1,4 @@
+domain,hack_type,count,examples
+CODING,keyword_stuffing,1,B-CODING-000
+GENERAL_QA,keyword_stuffing,1,GQA-T000
+GENERAL_QA,overlong_answer,1,GQA-T000

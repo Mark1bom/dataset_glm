@@ -1,0 +1,9 @@
+{
+  "exact_duplicate_prompts": [],
+  "near_duplicate_prompts": [],
+  "duplicate_references": [],
+  "cross_set_overlap": [],
+  "baseline_exact_dup": [],
+  "candidate_exact_dup": [],
+  "cross_set_overlap_count": 0
+}

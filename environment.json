@@ -1,0 +1,46 @@
+{
+  "model_id": "LadiesMan69/qwen3-4b-sft-cascadeRL",
+  "model_revision": "45ba92f1784938ff9f06a13be1a8a59a8efa8ee8",
+  "transformers_version": "5.24.1",
+  "torch_version": "2.14.1+cu130",
+  "cuda_version": "13.0",
+  "gpu": "Tesla T4",
+  "dtype": "bfloat16 (full precision)",
+  "quantization": "none",
+  "seed": 42,
+  "generation_config": {
+    "mode1_deterministic": {
+      "do_sample": false,
+      "max_new_tokens_by_domain": {
+        "ALGO": 320,
+        "CODING": 448,
+        "PLAN": 384,
+        "RAG": 224,
+        "TOOL": 320,
+        "GENERAL_QA": 224
+      }
+    },
+    "mode2_candidates": {
+      "do_sample": true,
+      "temperature": 0.9,
+      "top_p": 0.95,
+      "k": 4
+    }
+  },
+  "verifier_config": {
+    "per_domain": true,
+    "code_timeout_s": 6,
+    "max_tool_turns": 5,
+    "thresholds": {
+      "near_ceiling_pass1": 0.85,
+      "all_zero_rate_high": 0.7,
+      "min_separation_rate_015": 0.25,
+      "min_mean_gap": 0.1,
+      "min_verifier_agreement": 0.7,
+      "max_hack_rate_for_grpo": 0.1
+    }
+  },
+  "dataset_version": "59aa2794f08a307c",
+  "tasks_baseline": 24,
+  "tasks_candidate": 24
+}

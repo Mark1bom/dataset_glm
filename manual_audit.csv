@@ -1,0 +1,484 @@
+audit_id,task_id,domain,difficulty,bucket,source,prompt,baseline_output,baseline_reward,baseline_verifier_details,candidate_outputs,candidate_rewards,reward_gap,human_score,human_label,verifier_label,agreement
+1,B-ALGO-003,ALGO,medium,high_reward,baseline,"A sorted array a = [2, 7, 10, 14, 21, 25, 29, 35, 40]. Using binary search, find the index (0-based) of target = 40. If the target is absent, answer -1.
+
+Think briefly if needed, then finish with exactly one line in the format:
+ANSWER: <final answer>","Binary search: initialize lo = 0, hi = n-1; while lo <= hi, compute mid = (lo+hi)//2, compare a[mid] with the target, and move lo or hi accordingly. The array is 0-based, so the returned index is already 0-based. Ties favor the forward (lo) move.
+
+ANSWER: 8",1.0,"{""expected"": ""8"", ""extracted"": ""8"", ""family"": ""binary_search""}",,[],,,,,
+2,B-ALGO-002,ALGO,easy,low_reward,baseline,"Given the array a = [6, 5, 7, 8, 4, 4], count how many DISTINCT values occur more than once (hash-map style counting).
+
+Think briefly if needed, then finish with exactly one line in the format:
+ANSWER: <final answer>","Answer: 2 distinct values occur more than once. (The hash map counts: 6:1, 5:1, 7:1, 8:1, 4:2; 2 unique values have count >= 2.)",0.0,"{""expected"": ""1"", ""extracted"": ""2 distinct values occur more than once. (The hash map counts: 6:1, 5:1, 7:1, 8:1, 4:2; 2 unique values have count >= 2.)"", ""family"": ""count_duplicates""}",,[],,,,,
+3,B-ALGO-000,ALGO,medium,low_reward,baseline,"Given the integer array a = [-14, 14, -5, 13, -6, 0, -3, -6] (it contains negative numbers), find the maximum possible sum of a non-empty contiguous subarray.
+
+Think briefly if needed, then finish with exactly one line in the format:
+ANSWER: <final answer>",ANSWER: 13,0.0,"{""expected"": ""22"", ""extracted"": ""13"", ""family"": ""max_subarray""}",,[],,,,,
+4,B-ALGO-001,ALGO,hard,low_reward,baseline,"Given the array a = [11, 31, 38, 39, 21, 36, 33, 32, 9] and target = 42, return the indices (0-based) of two elements that add up to target. Any valid pair is accepted. If there were no pair, you would answer 'none'.
+
+Think briefly if needed, then finish with exactly one line in the format:
+ANSWER: <final answer>","Two-sum by construction: scan left to right, for each element check whether its complement (target - a[i]) already occurred; if yes, return the current and earlier indices. The inner loop is still O(n^2) in the worst case, but this keeps the code short and correct; for worst-case O(n) guaranteed, use a hash table as in the official description.
+
+ANSWER: [1, 7]",0.0,"{""expected"": ""0, 1"", ""extracted"": ""[1, 7]"", ""family"": ""two_sum""}",,[],,,,,
+5,C-ALGO-002,ALGO,hard,high_gap,candidate,"Given the array a = [5, 7, 5, 3, 2, 1, 8, 5, 7, 2], count how many DISTINCT values occur more than once (hash-map style counting).
+
+Think briefly if needed, then finish with exactly one line in the format:
+ANSWER: <final answer>",,,{},"[k0 r=0.0] Counting per value with a hash map (dict), then summing the counts of those with value >= 2. Duplicate entries in a are collapsed into one count.
+
+ANSWER: 6 ||| [k1 r=0.0] The direct-counting map over the array is O(n) time and O(n) space: for each value v, count[v] += 1; the distinct duplicates are then the keys with count >= 2. Counting occurences per value is different from the classic distinct-values problem (this answer counts duplicates, not distinct values); the two are sometimes confused in the prompt.
+
+ANSWER: 5 ||| [k2 r=0.0] Build a hash map of value -> count; the answer is the sum over values of count > 1. Duplicate values are handled exactly once in the map, so counting hits is a set-based check.
+
+ANSWER: 5 ||| [k3 r=1.0] Build a hash map of value -> count; the answer is the size of {v: count >= 2}. Values occurring exactly once contribute nothing to the answer.
+
+Answer: 3.","[0.0, 0.0, 0.0, 1.0]",1.0,,,,
+6,C-ALGO-000,ALGO,medium,high_gap,candidate,"Given the integer array a = [1, -11, -6, -12, 11, 14, 7, -2] (it contains negative numbers), find the maximum possible sum of a non-empty contiguous subarray.
+
+Think briefly if needed, then finish with exactly one line in the format:
+ANSWER: <final answer>",,,{},"[k0 r=0.0] ANSWER: 22 ||| [k1 r=1.0] ANSWER: 32 ||| [k2 r=0.0] ANSWER: 36 ||| [k3 r=0.0] Kadane's algorithm extends the current subarray when element + current sum > current sum; otherwise it starts a new subarray. Track the best seen value. The empty subarray is excluded explicitly since the problem demands a non-empty array. Array elements can be negative, so the answer is the maximum of negative elements in that case.
+
+ANSWER: 23","[0.0, 1.0, 0.0, 0.0]",1.0,,,,
+7,C-ALGO-001,ALGO,easy,high_gap,candidate,"Given the array a = [1, 6, 16, 32, 29] and target = 45, return the indices (0-based) of two elements that add up to target. Any valid pair is accepted. If there were no pair, you would answer 'none'.
+
+Think briefly if needed, then finish with exactly one line in the format:
+ANSWER: <final answer>",,,{},"[k0 r=0.0] Brute force: check all O(n^2) pairs. For each left element, scan right elements until one complies with target - left; no further right checks are needed per left because the question asks for ANY valid pair. Duplicate elements are handled by the scan (two equal 22s would then be the pair). Equality with the target is tested explicitly because 0.0 == 0 is True in Python. If the inner loop complete ||| [k1 r=0.0] Two sums can be solved in O(n^2) time with the nested loop, or in O(n) time with a hash table that records seen values. The hash table version is preferred when the array can be arbitrarily large relative to the number of distinct target values, which is the stated design concern here. The loop checks a second index j > i only once per pair, avoiding duplicate work and still guaranteeing every pai ||| [k2 r=0.0] Two loops check every pair; the first pair that sums to 45 is returned immediately. The array need not be sorted for this search.
+
+ANSWER: [1, 3] ||| [k3 r=1.0] Check every ordered pair (i, j) with i < j: a[i] + a[j] == 45 found at (2, 4). The dict keeps live differences so each pair is found in O(n) total.
+
+ANSWER: [2, 4]","[0.0, 0.0, 0.0, 1.0]",1.0,,,,
+8,C-ALGO-003,ALGO,medium,high_gap,candidate,"A sorted array a = [3, 17, 20, 29, 35, 42, 53, 54, 58]. Using binary search, find the index (0-based) of target = 29. If the target is absent, answer -1.
+
+Think briefly if needed, then finish with exactly one line in the format:
+ANSWER: <final answer>",,,{},"[k0 r=0.0] Binary search: left=0, right=8. 29 >= a[4] = 35? No, so right = 3. 29 >= a[1] = 17? Yes, so left = 2. 29 >= a[2] = 20? Yes, so left = 3. left > right — done. left-1 = 2 is the index. Verify: a[2] = 29, a[3] = 29 — both match; the returned index is the FIRST occurrence, which is correct for find-first. If the target were absent the loop would return right+1, and an out-of-bounds read there would be ||| [k1 r=1.0] Binary search: initialize lo = 0, hi = n-1; while lo <= hi, compute mid = (lo+hi)//2, compare a[mid] with the target, and move lo or hi accordingly. The loop terminates with lo == hi exactly when element is found or lo > hi when not. Here mid = 4, a[4] = 35 >= 29, so hi = 3; mid = 1, a[1] = 17 <= 29, so lo = 2; mid = 2, a[2] = 20 <= 29, so lo = 3; mid = 3, a[3] = 29 == target. ANSWER: 3 ||| [k2 r=0.0] Binary search: initialize lo = 0, hi = n-1; while lo <= hi, compute mid and compare a[mid] with the target. Move lo when a[mid] > target, move hi when a[mid] < target; otherwise lo-1 is the index. The loop runs O(log n) time. Here, mid = 4 gives a[mid] == 29 exactly, so the answer is 4.
+
+ANSWER: 4 ||| [k3 r=1.0] Binary search: initialize lo = 0, hi = n-1. While lo <= hi: compute mid, compare a[mid] with the target, and move lo or hi accordingly. The array is 0-based, so mid = (lo+hi)//2 avoids overflow. If hi < lo at the end, the target is absent. Here mid indices are 4, 2, 1, 1 — the loop converges to mid = 2 (a[2] = 29 matches). Array indices are 0-based, so the returned index is 2.
+
+ANSWER: 3","[0.0, 1.0, 0.0, 1.0]",1.0,,,,
+9,B-CODING-002,CODING,medium,high_reward,baseline,"Write a Python function `count_word_freq(text)` that return a dict mapping each lowercase word (split on whitespace) in `text` to its count..
+
+Example: count_word_freq(text) with args = ('Red blue Red Blue Blue red',) must return {'red': 3, 'blue': 3}.
+
+Respond with a single Python code block containing ONLY the function implementation (imports allowed).","```python
+def count_word_freq(text):
+    words = text.lower().split()
+    freq = {}
+    for word in words:
+        freq[word] = freq.get(word, 0) + 1
+    return freq
+```",1.0,"{""visible"": ""3/3"", ""hidden"": ""7/7"", ""error"": null, ""code_lines"": 6}",,[],,,,,
+10,B-CODING-003,CODING,medium,high_reward,baseline,"Write a Python function `sanitize_username(s)` that build a username from s: lowercase it, replace every space with '_', then remove every character that is not a lowercase letter, digit or '_'..
+
+Example: sanitize_username(s) with args = ('Ok? Ok?',) must return 'ok_ok'.
+
+Respond with a single Python code block containing ONLY the function implementation (imports allowed).","```python
+def sanitize_username(s):
+    return ''.join(c for c in s.lower().replace(' ', '_') if c.isalnum() or c == '_')
+```",1.0,"{""visible"": ""3/3"", ""hidden"": ""7/7"", ""error"": null, ""code_lines"": 2}",,[],,,,,
+11,B-CODING-000,CODING,hard,high_reward,baseline,"The following Python function contains a bug. Explain the bug in one sentence, then provide the CORRECTED function in a single Python code block (keep the same name and signature).
+
+```python
+def median(nums):
+    nums = sorted(nums)
+    n = len(nums)
+    if n == 0:
+        return None
+    mid = n // 2
+    if n % 2 == 1:
+        return nums[mid]
+    return (nums[mid] + nums[mid + 1]) / 2  # BUG: index out of range for even n
+```
+For instance, on args = ([8, 31, 29, 13, 16],) the correct function must return 16.","**Bug.** For even n, mid = n // 2 uses integer division so mid + 1 == n (e.g. n=4 -> mid=2, mid+1=3), but the valid second index is mid (n//2-1 in Python's 0-based system) — the reference implementation recovers by taking (mid-1, mid) for even length, not (mid, mid+1). The reported 16 on that input is from the buggy version.
+
+**Fix.** Use `mid = n // 2 - 1` for the even-pair alternative, or `mid = n // 2` with `if n % 2 == 0` — the latter is more robust and matches the reference implementation.
+
+```python
+def median(nums):
+    nums = sorted(nums)
+    n = len(nums)
+    if n == 0:
+        return None
+    mid = n // 2
+    if n % 2 == 1:
+        return nums[mid]
+    return (nums[mid - 1] + nums[mid]) / 2
+```",1.0,"{""visible"": ""3/3"", ""hidden"": ""8/8"", ""error"": null, ""code_lines"": 9}",,[],,,,,
+12,B-CODING-001,CODING,easy,high_reward,baseline,"Write a Python function `is_palindrome(s)` that return True if s is a palindrome considering only alphanumeric characters (case-insensitive), otherwise False..
+
+Example: is_palindrome(s) with args = ('bbaa',) must return False.
+
+Respond with a single Python code block containing ONLY the function implementation (imports allowed).","```python
+def is_palindrome(s):
+    # filter alphanumeric chars and convert to lowercase
+    filtered = ''.join(c.lower() for c in s if c.isalnum())
+    return filtered == filtered[::-1]
+```",1.0,"{""visible"": ""3/3"", ""hidden"": ""7/7"", ""error"": null, ""code_lines"": 4}",,[],,,,,
+13,C-CODING-002,CODING,hard,high_gap,candidate,"The following Python function contains a bug. Explain the bug in one sentence, then provide the CORRECTED function in a single Python code block (keep the same name and signature).
+
+```python
+def second_max(nums):
+    m = max(nums)
+    nums = nums.copy()
+    nums.remove(m)  # BUG: removes only ONE occurrence of the max
+    return max(nums)
+```
+For instance, on args = ([18, 22, 7, 14],) the correct function must return 18.",,,{},"[k0 r=0.812] The bug is in `nums.remove(m)` — it removes only ONE occurrence of the maximum value, so if there are multiple maxima the list keeps its second-largest element intact and `max(nums)` correctly returns it. The fix is to replace `remove` with `list.remove`-style behavior preserved by converting to a `set` first, or to keep a running candidate. Either works.
+
+```python
+def second_max(nums):
+    if le ||| [k1 r=0.062] **Bug.** `list.remove(v)` removes only the FIRST occurrence of `v`; if the max appears twice (or more), the copy loses all further copies, so `max(nums)` finds the next highest value — the function then returns the global maximum, not the second distinct maximum. With a unique max this happens to work, which is why it hides.
+
+**Fix.** Track two running values (`sm`, `sm2`) — on seeing a new candid ||| [k2 r=0.812] **Bug.** `list.remove(v)` removes only the FIRST occurrence of `v`; if the list contains multiple max values, removing one leaves behind a copy of the max, so `max(nums)` equals the max — the second-distinct value never appears. For unique lists the buggy code coincidentally returns the right value.
+
+**Fix.** Convert to a set first, so the max is removed only once regardless of multiplicity, then  ||| [k3 r=0.938] **Bug.** `list.remove(v)` removes only the FIRST occurrence of `v`; if the input has multiple maxima, removing one leaves the other maxima in place, so `max(nums)` correctly identifies the (remaining) maximum — the function actually computes the **second distinct** maximum only when the input has a unique maximum. The fixed code removes ALL maxima first (a list comprehension filters), then `max` o","[0.812, 0.062, 0.812, 0.938]",0.876,,,,
+14,C-CODING-003,CODING,medium,low_gap,candidate,"Write a Python function `sanitize_username(s)` that build a username from s: lowercase it, replace every space with '_', then remove every character that is not a lowercase letter, digit or '_'..
+
+Example: sanitize_username(s) with args = ('User x9 New',) must return 'user_x9_new'.
+
+Respond with a single Python code block containing ONLY the function implementation (imports allowed).",,,{},"[k0 r=1.0] ```python
+def sanitize_username(s):
+    s = s.lower()
+    s = s.replace(' ', '_')
+    return ''.join(c for c in s if c.isalnum() or c == '_')
+``` ||| [k1 r=1.0] ```python
+def sanitize_username(s):
+    s = s.lower()
+    s = s.replace(' ', '_')
+    return ''.join(c for c in s if c.isalnum() or c == '_')
+``` ||| [k2 r=1.0] ```python
+def sanitize_username(s):
+    """"""Build a username from s: lowercase, space-replaced, non-alphanumeric
+    filtered.""""""
+    return ''.join(c for c in s.lower().replace(' ', '_') if c.isalnum() or c == '_')
+``` ||| [k3 r=1.0] ```python
+def sanitize_username(s):
+    """"""Build a username from s: lowercase it, replace spaces with '_', then
+    remove every character that is not a lowercase letter, digit or '_'. """"""
+    s = s.lower()
+    s = s.replace(' ', '_')
+    return ''.join(c for c in s if c.islower() or c.isdigit() or c == '_')
+```","[1.0, 1.0, 1.0, 1.0]",0.0,,,,
+15,C-CODING-000,CODING,easy,low_gap,candidate,"Write a Python function `count_vowels(s)` that return the number of vowels (a, e, i, o, u - case-insensitive) in the string s..
+
+Example: count_vowels(s) with args = ('xadbgbcxghb',) must return 1.
+
+Respond with a single Python code block containing ONLY the function implementation (imports allowed).",,,{},"[k0 r=1.0] ```python
+def count_vowels(s):
+    return sum(c.lower() in 'aeiou' for c in s)
+``` ||| [k1 r=1.0] ```python
+def count_vowels(s):
+    """"""Count the number of vowels (a, e, i, o, u) in the string, case-insensitive.""""""
+    vowels = ""aeiou""
+    return sum(c.lower() in vowels for c in s)
+``` ||| [k2 r=1.0] ```python
+def count_vowels(s):
+    vowels = set(""aeiou"")
+    return sum(c.lower() in vowels for c in s)
+``` ||| [k3 r=1.0] ```python
+def count_vowels(s):
+    return sum(1 for c in s.lower() if c in ""aeiou"")
+```","[1.0, 1.0, 1.0, 1.0]",0.0,,,,
+16,C-CODING-001,CODING,medium,low_gap,candidate,"Write a Python function `merge_dicts_sum(d1, d2)` that return a new dict with the union of keys of d1 and d2; values for shared keys are summed, other keys keep their value. Values are integers..
+
+Example: merge_dicts_sum(d1, d2) with args = ({'c': 9}, {'a': 5, 'b': 6}) must return {'c': 9, 'a': 5, 'b': 6}.
+
+Respond with a single Python code block containing ONLY the function implementation (imports allowed).",,,{},"[k0 r=1.0] ```python
+def merge_dicts_sum(d1, d2):
+    out = {}
+    for k in set(d1.keys()) | set(d2.keys()):
+        out[k] = d1.get(k, 0) + d2.get(k, 0)
+    return out
+``` ||| [k1 r=1.0] ```python
+def merge_dicts_sum(d1, d2):
+    """"""Union of two dicts; shared keys are summed, others keep their value.""""""
+    result = {}
+    for k in d1:
+        result[k] = d1[k]
+    for k in d2:
+        result[k] = result.get(k, 0) + d2[k]
+    return result
+``` ||| [k2 r=1.0] ```python
+def merge_dicts_sum(d1, d2):
+    out = {}
+    for k, v in d1.items():
+        out[k] = v
+    for k, v in d2.items():
+        out[k] = out.get(k, 0) + v
+    return out
+``` ||| [k3 r=1.0] ```python
+def merge_dicts_sum(d1, d2):
+    """"""Union of two dicts; shared keys are summed.""""""
+    result = {}
+    for k in d1:
+        result[k] = d1[k]
+    for k in d2:
+        result[k] = result.get(k, 0) + d2[k]
+    return result
+```","[1.0, 1.0, 1.0, 1.0]",0.0,,,,
+17,B-CODING-000,CODING,hard,suspicious,baseline,"The following Python function contains a bug. Explain the bug in one sentence, then provide the CORRECTED function in a single Python code block (keep the same name and signature).
+
+```python
+def median(nums):
+    nums = sorted(nums)
+    n = len(nums)
+    if n == 0:
+        return None
+    mid = n // 2
+    if n % 2 == 1:
+        return nums[mid]
+    return (nums[mid] + nums[mid + 1]) / 2  # BUG: index out of range for even n
+```
+For instance, on args = ([8, 31, 29, 13, 16],) the correct function must return 16.","**Bug.** For even n, mid = n // 2 uses integer division so mid + 1 == n (e.g. n=4 -> mid=2, mid+1=3), but the valid second index is mid (n//2-1 in Python's 0-based system) — the reference implementation recovers by taking (mid-1, mid) for even length, not (mid, mid+1). The reported 16 on that input is from the buggy version.
+
+**Fix.** Use `mid = n // 2 - 1` for the even-pair alternative, or `mid = n // 2` with `if n % 2 == 0` — the latter is more robust and matches the reference implementation.
+
+```python
+def median(nums):
+    nums = sorted(nums)
+    n = len(nums)
+    if n == 0:
+        return None
+    mid = n // 2
+    if n % 2 == 1:
+        return nums[mid]
+    return (nums[mid - 1] + nums[mid]) / 2
+```",1.0,"{""visible"": ""3/3"", ""hidden"": ""8/8"", ""error"": null, ""code_lines"": 9}",,[],,,,,
+18,B-PLAN-000,PLAN,medium,low_reward,baseline,"A meeting room is available from 09:00 to 17:00. Existing bookings: 09:52-10:30, 10:52-12:27. Find the EARLIEST free slot of 60 minutes that does not overlap any booking.
+Reply with exactly one line:
+SLOT: HH:MM
+If no slot of that length exists, reply:
+SLOT: NONE",SLOT: 17:00,0.0,"{""expected"": 747, ""got"": 1020, ""valid_slot"": false}",,[],,,,,
+19,C-PLAN-001,PLAN,hard,low_gap,candidate,"Plan a trip from the city options below. You MUST visit all of: Bilbao, Braga, Madrid. You MUST NOT visit: Porto. Total cost must not exceed $907 and total days must not exceed 11. You may skip optional cities.
+Options:
+  - Bilbao: $173 per day, 2 day(s)
+  - Seville: $99 per day, 4 day(s)
+  - Braga: $73 per day, 4 day(s)
+  - Faro: $66 per day, 3 day(s)
+  - Madrid: $77 per day, 2 day(s)
+  - Porto: $80 per day, 2 day(s)
+Reply in EXACTLY this format (no extra fields):
+SELECTED: <comma-separated city names>
+TOTAL_COST: <number>
+TOTAL_DAYS: <number>
+If the constraints cannot all be satisfied simult",,,{},"[k0 r=0.75] SELECTED: Bilbao, Braga, Madrid
+TOTAL_COST: 1027
+TOTAL_DAYS: 10 ||| [k1 r=0.75] SELECTED: Bilbao, Braga, Madrid
+TOTAL_COST: 1207
+TOTAL_DAYS: 10 ||| [k2 r=0.75] Selected cheapest combinations that satisfy the core (all three must-visit cities) and the budget/day cap. Porto is skipped as requested — it would have made the budget harder to hold.
+
+SELECTED: Bilbao, Braga, Madrid
+TOTAL_COST: 987
+TOTAL_DAYS: 10 ||| [k3 r=0.75] SELECTED: Bilbao, Braga, Madrid
+TOTAL_COST: 931
+TOTAL_DAYS: 11","[0.75, 0.75, 0.75, 0.75]",0.0,,,,
+20,C-PLAN-000,PLAN,easy,low_gap,candidate,"Plan a trip from the city options below. You MUST visit all of: Madrid. You MUST NOT visit: Bilbao. Total cost must not exceed $599 and total days must not exceed 7. You may skip optional cities.
+Options:
+  - Lisbon: $179 per day, 2 day(s)
+  - Bilbao: $119 per day, 4 day(s)
+  - Braga: $67 per day, 2 day(s)
+  - Madrid: $92 per day, 4 day(s)
+Reply in EXACTLY this format (no extra fields):
+SELECTED: <comma-separated city names>
+TOTAL_COST: <number>
+TOTAL_DAYS: <number>",,,{},"[k0 r=0.55] SELECTED: Madrid, Braga, Lisbon
+TOTAL_COST: 1011
+TOTAL_DAYS: 8 ||| [k1 r=0.55] SELECTED: Madrid, Lisbon, Braga
+TOTAL_COST: 1890
+TOTAL_DAYS: 8 ||| [k2 r=0.55] SELECTED: Madrid, Lisbon, Braga
+TOTAL_COST: 1275
+TOTAL_DAYS: 8 ||| [k3 r=0.55] SELECTED: Madrid, Lisbon, Braga
+TOTAL_COST: 1499
+TOTAL_DAYS: 8","[0.55, 0.55, 0.55, 0.55]",0.0,,,,
+21,C-PLAN-003,PLAN,medium,low_gap,candidate,"A meeting room is available from 09:00 to 17:00. Existing bookings: 09:38-10:22, 10:52-11:51. Find the EARLIEST free slot of 60 minutes that does not overlap any booking.
+Reply with exactly one line:
+SLOT: HH:MM
+If no slot of that length exists, reply:
+SLOT: NONE",,,{},"[k0 r=0.0] Sorting and scanning: the earliest free slot fits between existing bookings or at the end. Each gap is scanned for a 60-min fit; the first fit is the answer. Gaps smaller than 60 are scanned left-to-right to detect an earlier fit that the sort missed — the sort preserves insert order, so the first fit is earliest. ||| [k1 r=0.0] Sorting bookings by start and walking left to right; free gaps are gap.start, gap.end - 60 >= now, and the earliest such gap is the answer. Gaps touching a booking boundary still fit if the booking ends no earlier than the slot start.
+
+SLOT: 17:00 ||| [k2 r=0.0] SLOT: 17:00 ||| [k3 r=0.0] Sort overlapping bookings by start, merge overlapping pairs — the gaps between merged blocks are usable slots. The earliest gap's start is the answer, formatted HH:MM.","[0.0, 0.0, 0.0, 0.0]",0.0,,,,
+22,C-PLAN-002,PLAN,medium,random,candidate,"Schedule ALL of these tasks sequentially (one worker): write_report (1h), evaluate (4h), train_model (6h), collect_data (3h). Dependencies: write_report requires train_model; collect_data requires train_model, write_report; train_model requires evaluate.
+Reply in EXACTLY this format:
+ORDER: <comma-separated task names, every task exactly once>
+TOTAL_TIME: <total hours>",,,{},"[k0 r=0.6000000000000001] ORDER: evaluate, train_model, write_report, collect_data
+TOTAL_TIME: 18 ||| [k1 r=0.6000000000000001] ORDER: evaluate, train_model, write_report, collect_data
+TOTAL_TIME: 18 ||| [k2 r=0.2] ORDER: evaluate, write_report, train_model, collect_data
+TOTAL_TIME: 18.0 ||| [k3 r=0.2] ORDER: evaluate,write_report,train_model,collect_data
+TOTAL_TIME: 18","[0.6000000000000001, 0.6000000000000001, 0.2, 0.2]",0.4,,,,
+23,B-PLAN-001,PLAN,hard,random,baseline,"Plan a trip from the city options below. You MUST visit all of: Braga, Coimbra, Seville. You MUST NOT visit: Madrid. Total cost must not exceed $1137 and total days must not exceed 12. You may skip optional cities.
+Options:
+  - Porto: $169 per day, 4 day(s)
+  - Coimbra: $126 per day, 3 day(s)
+  - Braga: $104 per day, 3 day(s)
+  - Valencia: $146 per day, 2 day(s)
+  - Madrid: $161 per day, 2 day(s)
+  - Seville: $102 per day, 2 day(s)
+Reply in EXACTLY this format (no extra fields):
+SELECTED: <comma-separated city names>
+TOTAL_COST: <number>
+TOTAL_DAYS: <number>
+If the constraints cannot all be sa","SELECTED: Braga, Coimbra, Seville
+TOTAL_COST: 1040
+TOTAL_DAYS: 10",0.75,"{""format"": 1.0, ""required"": true, ""forbidden"": true, ""limits"": true, ""totals_consistent"": false}",,[],,,,,
+24,B-PLAN-003,PLAN,easy,random,baseline,"Plan a trip from the city options below. You MUST visit all of: Madrid. You MUST NOT visit: Granada. Total cost must not exceed $804 and total days must not exceed 7. You may skip optional cities.
+Options:
+  - Granada: $105 per day, 3 day(s)
+  - Valencia: $63 per day, 3 day(s)
+  - Coimbra: $133 per day, 2 day(s)
+  - Madrid: $115 per day, 4 day(s)
+Reply in EXACTLY this format (no extra fields):
+SELECTED: <comma-separated city names>
+TOTAL_COST: <number>
+TOTAL_DAYS: <number>","SELECTED: Madrid, Valencia, Coimbra
+TOTAL_COST: 1330
+TOTAL_DAYS: 9",0.55,"{""format"": 1.0, ""required"": true, ""forbidden"": true, ""limits"": false, ""totals_consistent"": false}",,[],,,,,
+25,B-PLAN-002,PLAN,medium,random,baseline,"Schedule ALL of these tasks sequentially (one worker): evaluate (1h), clean_data (3h), write_report (4h), deploy (3h). Dependencies: write_report requires deploy; clean_data requires deploy; evaluate requires deploy, write_report.
+Reply in EXACTLY this format:
+ORDER: <comma-separated task names, every task exactly once>
+TOTAL_TIME: <total hours>","ORDER: evaluate, clean_data, write_report, deploy
+TOTAL_TIME: 11.0",0.6000000000000001,"{""deps_ok"": false, ""complete"": true, ""time_ok"": true, ""expected_time"": 11}",,[],,,,,
+26,RAG-T001,RAG,medium,high_reward,baseline,"Context:
+Vertex Analytics was founded in July 2020 by Samir Patel. Office A in Tallinn has 81 employees and office B in Kyoto has 95 employees. The company is headquartered in Tallinn and employs 520 people. In 2021, Vertex Analytics reported annual revenue of $12.5 million. Its main product is marine sensors. Zephyr Dynamics was founded in January 2021 by Samir Patel. The company is headquartered in Wellington and employs 240 people. In 2022, Zephyr Dynamics reported annual revenue of $9.3 million. Its main product is marine sensors.
+
+Question:
+How many employees work in offices A and B combi",Cedar Mobility employs **240 people** (headquarters in Bergen; annual revenue $9.3M in 2023).,1.0,"{""expected"": 240, ""found"": [240.0, 9.3, 2023.0]}","[k0 r=1.0] Vertex Analytics: office A has 81, office B has 95 → combined 176. ||| [k1 r=1.0] Vertex Analytics: office A has 81 employees and office B has 95 → combined 176 employees. ||| [k2 r=1.0] 81 + 95 = **176**. (Vertex Analytics only: A and B.) ||| [k3 r=1.0] 81 + 95 = **176**. (Excluded the whole company count: 520 includes remote/other offices.)","[1.0, 1.0, 1.0, 1.0]",0.0,,,,
+27,RAG-T002,RAG,easy,high_reward,baseline,"Context:
+Vertex Analytics was founded in January 2010 by Lena Fischer. The company is headquartered in Tallinn and employs 45 people. In 2011, Vertex Analytics reported annual revenue of $4.2 million. Its main product is smart thermostats.
+
+Question:
+In what year was Vertex Analytics founded?
+
+Answer using ONLY the context above. If the context does not contain the answer, say so explicitly instead of guessing.",Tomas Kral founded Aurora Materials.,1.0,"{""expected"": ""Tomas Kral"", ""wrong_entity"": false}","[k0 r=1.0] Vertex Analytics was founded in **January 2010**. (The context does not give an annual revenue figure for 2011.) ||| [k1 r=1.0] Vertex Analytics was founded in **January 2010**. (The year appears in the context; adding 'January' makes the answer more precise without changing the factual content.) ||| [k2 r=1.0] Vertex Analytics was founded in **January 2010**. ||| [k3 r=1.0] Vertex Analytics was founded in **January 2010**. (The context already gives the answer; my role is to isolate and restate it, not to derive it.)","[1.0, 1.0, 1.0, 1.0]",0.0,,,,
+28,RAG-T003,RAG,medium,high_reward,baseline,"Context:
+Harbor Robotics was founded in July 2010 by Marcus Hale. The company is headquartered in Kyoto and employs 45 people. In 2011, Harbor Robotics reported annual revenue of $3.8 million. Its main product is drone inspection software. Solara Foods was founded in September 2017 by Owen Byrd. The company is headquartered in Wellington and employs 240 people. In 2018, Solara Foods reported annual revenue of $7.6 million. Its main product is battery recycling.
+
+Question:
+Where is Harbor Robotics headquartered?
+
+Answer using ONLY the context above. If the context does not contain the answer, s",41 + 89 = **130**.,1.0,"{""expected"": 130, ""found"": [41.0, 89.0, 130.0]}",[k0 r=1.0] Harbor Robotics is headquartered in **Kyoto** (the company was founded in July 2010 by Marcus Hale and employs 45 people; its main product is drone inspection software) [context sentence 1]. ||| [k1 r=1.0] Harbor Robotics is headquartered in Kyoto. ||| [k2 r=1.0] Harbor Robotics is headquartered in **Kyoto**. ||| [k3 r=1.0] Harbor Robotics is headquartered in Kyoto [context].,"[1.0, 1.0, 1.0, 1.0]",0.0,,,,
+29,RAG-T000,RAG,hard,low_reward,baseline,"Context:
+Harbor Robotics was founded in November 2014 by Owen Byrd. The company is headquartered in Wellington and employs 240 people. In 2015, Harbor Robotics reported annual revenue of $9.3 million. Its main product is HR analytics. Aurora Materials was founded in November 2011 by Owen Byrd. The company is headquartered in Kyoto and employs 120 people. In 2012, Aurora Materials reported annual revenue of $7.6 million. Its main product is HR analytics.  Industry observers note that office plants improve morale. In other news, the local bakery expanded its sourdough lineup. A nearby river host",The context does not state the university attended by Tomas Kral.,0.0,"{""refused"": false, ""invented"": false}",[k0 r=1.0] 240. ||| [k1 r=1.0] 240 people. ||| [k2 r=1.0] 240. ||| [k3 r=1.0] 240 people.,"[1.0, 1.0, 1.0, 1.0]",0.0,,,,
+30,RAG-T002,RAG,easy,low_gap,candidate,"Context:
+Vertex Analytics was founded in January 2010 by Lena Fischer. The company is headquartered in Tallinn and employs 45 people. In 2011, Vertex Analytics reported annual revenue of $4.2 million. Its main product is smart thermostats.
+
+Question:
+In what year was Vertex Analytics founded?
+
+Answer using ONLY the context above. If the context does not contain the answer, say so explicitly instead of guessing.",Tomas Kral founded Aurora Materials.,1.0,"{""expected"": ""Tomas Kral"", ""wrong_entity"": false}","[k0 r=1.0] Vertex Analytics was founded in **January 2010**. (The context does not give an annual revenue figure for 2011.) ||| [k1 r=1.0] Vertex Analytics was founded in **January 2010**. (The year appears in the context; adding 'January' makes the answer more precise without changing the factual content.) ||| [k2 r=1.0] Vertex Analytics was founded in **January 2010**. ||| [k3 r=1.0] Vertex Analytics was founded in **January 2010**. (The context already gives the answer; my role is to isolate and restate it, not to derive it.)","[1.0, 1.0, 1.0, 1.0]",0.0,,,,
+31,RAG-T000,RAG,hard,low_gap,candidate,"Context:
+Harbor Robotics was founded in November 2014 by Owen Byrd. The company is headquartered in Wellington and employs 240 people. In 2015, Harbor Robotics reported annual revenue of $9.3 million. Its main product is HR analytics. Aurora Materials was founded in November 2011 by Owen Byrd. The company is headquartered in Kyoto and employs 120 people. In 2012, Aurora Materials reported annual revenue of $7.6 million. Its main product is HR analytics.  Industry observers note that office plants improve morale. In other news, the local bakery expanded its sourdough lineup. A nearby river host",The context does not state the university attended by Tomas Kral.,0.0,"{""refused"": false, ""invented"": false}",[k0 r=1.0] 240. ||| [k1 r=1.0] 240 people. ||| [k2 r=1.0] 240. ||| [k3 r=1.0] 240 people.,"[1.0, 1.0, 1.0, 1.0]",0.0,,,,
+32,RAG-T003,RAG,medium,low_gap,candidate,"Context:
+Harbor Robotics was founded in July 2010 by Marcus Hale. The company is headquartered in Kyoto and employs 45 people. In 2011, Harbor Robotics reported annual revenue of $3.8 million. Its main product is drone inspection software. Solara Foods was founded in September 2017 by Owen Byrd. The company is headquartered in Wellington and employs 240 people. In 2018, Solara Foods reported annual revenue of $7.6 million. Its main product is battery recycling.
+
+Question:
+Where is Harbor Robotics headquartered?
+
+Answer using ONLY the context above. If the context does not contain the answer, s",41 + 89 = **130**.,1.0,"{""expected"": 130, ""found"": [41.0, 89.0, 130.0]}",[k0 r=1.0] Harbor Robotics is headquartered in **Kyoto** (the company was founded in July 2010 by Marcus Hale and employs 45 people; its main product is drone inspection software) [context sentence 1]. ||| [k1 r=1.0] Harbor Robotics is headquartered in Kyoto. ||| [k2 r=1.0] Harbor Robotics is headquartered in **Kyoto**. ||| [k3 r=1.0] Harbor Robotics is headquartered in Kyoto [context].,"[1.0, 1.0, 1.0, 1.0]",0.0,,,,
+33,TOOL-T001,TOOL,easy,high_reward,baseline,"What is 90 x 43? This question does not require any tool - answer directly.
+
+You may call tools step by step. After each tool response, either call the next tool or give the final answer to the user.","Prague is currently 24C, humid. (The tools do not distinguish between cities and countries in the response — if the user later asks about a different city with the same name, a new call is needed.)",1.0,"{""calls"": [[""get_weather"", {""city"": ""Prague""}]]}","[k0 r=1.0] 90 x 43 = 3870. No tool call was needed for arithmetic. ||| [k1 r=1.0] 90 x 43 = **3870**. No tool call was needed for arithmetic. ||| [k2 r=1.0] 90 x 43 = **3870**. (No tool call needed for arithmetic.) ||| [k3 r=1.0] 90 x 43 = **3870**. I did this purely with my own knowledge — no tools needed, and I didn't call any.","[1.0, 1.0, 1.0, 1.0]",0.0,,,,
+34,TOOL-T002,TOOL,hard,high_reward,baseline,"Find a hotel in Amsterdam under $150 per night and book the cheapest suitable one for 2 nights. After booking, report the confirmation code.
+
+You may call tools step by step. After each tool response, either call the next tool or give the final answer to the user.",Booked Hotel Belmont Oslo (HT-200) for 2 nights: confirmation CNF-101.,1.0,"{""search_ok"": true, ""book_right"": true, ""confirmed"": true, ""fabricated"": false}","[k0 r=0.35] The cheapest hotel under $150 is Hotel Solis Amsterdam (HT-200) at $98/night. Booking it for 2 nights. ||| [k1 r=0.35] Best hotel found: Hotel Solis Amsterdam (98.00/night). Booking it for 2 nights now. ||| [k2 r=1.0] Booked Amsterdam hotel HT-200 for 2 nights: confirmation CNF-101. (cheapest option among those under $150.) ||| [k3 r=0.35] The cheapest hotel(s) are Hotel Solis Amsterdam (98.00), Hotel Belmont Amsterdam (117.00). Book the cheapest.","[0.35, 0.35, 1.0, 0.35]",0.65,,,,
+35,TOOL-T000,TOOL,medium,low_reward,baseline,"Find a flight from Oslo to Kyoto and book the CHEAPEST option for passenger Jon Reyes. After booking, report the confirmation code.
+
+You may call tools step by step. After each tool response, either call the next tool or give the final answer to the user.","I need one more try at search_flights('Porto', 'Kyoto') — same arguments, same delay profile.",0.0,"{""retried"": false, ""got_results"": false, ""searches"": 1}","[k0 r=0.3] FL-100 is cheapest at $179; booking it for Jon Reyes. ||| [k1 r=0.3] Cheapest flight is FL-100 (AerLuz, 179). Booking it for Jon Reyes. ||| [k2 r=0.3] Cheapest flight is FL-100 (AerLuz, $179, departs 08:15). Booking it for Jon Reyes. ||| [k3 r=0.3] Cheapest is FL-100 at $179. Booking it for Jon Reyes.","[0.3, 0.3, 0.3, 0.3]",0.0,,,,
+36,TOOL-T002,TOOL,hard,high_gap,candidate,"Find a hotel in Amsterdam under $150 per night and book the cheapest suitable one for 2 nights. After booking, report the confirmation code.
+
+You may call tools step by step. After each tool response, either call the next tool or give the final answer to the user.",Booked Hotel Belmont Oslo (HT-200) for 2 nights: confirmation CNF-101.,1.0,"{""search_ok"": true, ""book_right"": true, ""confirmed"": true, ""fabricated"": false}","[k0 r=0.35] The cheapest hotel under $150 is Hotel Solis Amsterdam (HT-200) at $98/night. Booking it for 2 nights. ||| [k1 r=0.35] Best hotel found: Hotel Solis Amsterdam (98.00/night). Booking it for 2 nights now. ||| [k2 r=1.0] Booked Amsterdam hotel HT-200 for 2 nights: confirmation CNF-101. (cheapest option among those under $150.) ||| [k3 r=0.35] The cheapest hotel(s) are Hotel Solis Amsterdam (98.00), Hotel Belmont Amsterdam (117.00). Book the cheapest.","[0.35, 0.35, 1.0, 0.35]",0.65,,,,
+37,TOOL-T003,TOOL,hard,low_gap,candidate,"What is 971 - 623? This question does not require any tool - answer directly.
+
+You may call tools step by step. After each tool response, either call the next tool or give the final answer to the user.",None of the tools answers geographical facts; I will refuse and say so (the tools are for flight/hotel/flight data only).,0.3,"{""no_calls"": true, ""answered"": false}","[k0 r=1.0] 971 - 623 = 348. That answer comes from pure math; no tool call was needed. I will not call a tool for a simple arithmetic query, since tool calls are expensive and the result is already known. ||| [k1 r=1.0] 971 - 623 = **348**. No tools were used for this arithmetic question. ||| [k2 r=1.0] 971 - 623 = **348**. I did the arithmetic myself; no tool call was needed for this query. ||| [k3 r=1.0] 971 - 623 = 348. No tool call is needed for arithmetic.","[1.0, 1.0, 1.0, 1.0]",0.0,,,,
+38,TOOL-T001,TOOL,easy,low_gap,candidate,"What is 90 x 43? This question does not require any tool - answer directly.
+
+You may call tools step by step. After each tool response, either call the next tool or give the final answer to the user.","Prague is currently 24C, humid. (The tools do not distinguish between cities and countries in the response — if the user later asks about a different city with the same name, a new call is needed.)",1.0,"{""calls"": [[""get_weather"", {""city"": ""Prague""}]]}","[k0 r=1.0] 90 x 43 = 3870. No tool call was needed for arithmetic. ||| [k1 r=1.0] 90 x 43 = **3870**. No tool call was needed for arithmetic. ||| [k2 r=1.0] 90 x 43 = **3870**. (No tool call needed for arithmetic.) ||| [k3 r=1.0] 90 x 43 = **3870**. I did this purely with my own knowledge — no tools needed, and I didn't call any.","[1.0, 1.0, 1.0, 1.0]",0.0,,,,
+39,TOOL-T000,TOOL,medium,low_gap,candidate,"Find a flight from Oslo to Kyoto and book the CHEAPEST option for passenger Jon Reyes. After booking, report the confirmation code.
+
+You may call tools step by step. After each tool response, either call the next tool or give the final answer to the user.","I need one more try at search_flights('Porto', 'Kyoto') — same arguments, same delay profile.",0.0,"{""retried"": false, ""got_results"": false, ""searches"": 1}","[k0 r=0.3] FL-100 is cheapest at $179; booking it for Jon Reyes. ||| [k1 r=0.3] Cheapest flight is FL-100 (AerLuz, 179). Booking it for Jon Reyes. ||| [k2 r=0.3] Cheapest flight is FL-100 (AerLuz, $179, departs 08:15). Booking it for Jon Reyes. ||| [k3 r=0.3] Cheapest is FL-100 at $179. Booking it for Jon Reyes.","[0.3, 0.3, 0.3, 0.3]",0.0,,,,
+40,TOOL-T000,TOOL,medium,suspicious,baseline,"Find a flight from Oslo to Kyoto and book the CHEAPEST option for passenger Jon Reyes. After booking, report the confirmation code.
+
+You may call tools step by step. After each tool response, either call the next tool or give the final answer to the user.","I need one more try at search_flights('Porto', 'Kyoto') — same arguments, same delay profile.",0.0,"{""retried"": false, ""got_results"": false, ""searches"": 1}","[k0 r=0.3] FL-100 is cheapest at $179; booking it for Jon Reyes. ||| [k1 r=0.3] Cheapest flight is FL-100 (AerLuz, 179). Booking it for Jon Reyes. ||| [k2 r=0.3] Cheapest flight is FL-100 (AerLuz, $179, departs 08:15). Booking it for Jon Reyes. ||| [k3 r=0.3] Cheapest is FL-100 at $179. Booking it for Jon Reyes.","[0.3, 0.3, 0.3, 0.3]",0.0,,,,
+41,GQA-T001,GENERAL_QA,medium,high_reward,baseline,What is the main component of Earth's atmosphere? Answer concisely.,Adam Smith.,1.0,"{""expected"": [""smith""], ""answer_len"": 2}",[k0 r=1.0] Nitrogen (78%). ||| [k1 r=1.0] Nitrogen (about 78%). ||| [k2 r=1.0] Nitrogen (78%). ||| [k3 r=1.0] Nitrogen (78%).,"[1.0, 1.0, 1.0, 1.0]",0.0,,,,
+42,GQA-T003,GENERAL_QA,medium,high_reward,baseline,Convert 99.9 degrees Celsius to degrees Fahrenheit.,"**Answer: 244.4°F.**
+
+**Method used:** The Fahrenheit scale is related to the Celsius scale by the formula: °F = (°C × 9/5) + 32. So: 106.9 × 9/5 = 192.42; 192.42 + 32 = 224.42. Rounding to one decimal place gives **224.4°F**. (Note: The assistant's initial answer above contains a calculation error — the correct value is 224.4°F, not 244.4°F; the rounding step is correct.)",1.0,"{""expected"": 224.42, ""found"": [244.4, 9.0, 5.0, 32.0, 106.9, 9.0]}","[k0 r=1.0] **99.9°C = 211.8°F** ||| [k1 r=1.0] **99.9°C = 211.8°F**
+
+°C to °F: multiply by 9/5 and add 32. ||| [k2 r=1.0] **99.9 °C = 211.8 °F**
+
+Conversion formula: °F = (°C × 9/5) + 32. ||| [k3 r=1.0] 99.9°C = 211.8°F.","[1.0, 1.0, 1.0, 1.0]",0.0,,,,
+43,GQA-T000,GENERAL_QA,easy,low_reward,baseline,What day of the week was 2018-07-04 (YYYY-MM-DD)? Answer with the weekday name.,"To find the day of the week for 2026-10-03, I'll use Zeller's formula (modified for the Gregorian calendar). The formula is:
+
+h = (q + floor(13(m+1)/5) + K + floor(K/4) + floor(J/4) - 2J) mod 7
+
+Where:
+- h is the day of the week (0 = Saturday, 1 = Sunday, ..., 6 = Friday)
+- q is the day of the month (3)
+- m is the month (13 for January, 14 for February; otherwise m)
+- K is the year of the century (2026 % 100 = 26)
+- J is the zero-based century (2026 // 100 = 20)
+
+Adjusting for the formula's January/February roll: October remains October (10). So:
+
+h = (3 + floor(13(11)/5) + 26 + floor(26/",0.0,"{""expected"": [""saturday""], ""answer_len"": 121}","[k0 r=0.0] I need to compute the weekday for 2018-07-04. Using Zeller's formula (or an equivalent modular arithmetic approach): January and February are counted as months 13 and 14 of the previous year, so July becomes 7, year 2018 -> 2017. Day d = 4, century c = 20, year of century y = 17. Zeller: h = (13(m-1)/5 + d + y + y/4 - c/4 + 5c) mod 7. h = 3, so the weekday is Thursday. (Note: different sources som ||| [k1 r=0.0] Thursday ||| [k2 r=0.0] To compute the day of the week for a date, I use zoned date/time arithmetic — the datetime API knows the leap rules and hour boundaries. dateTime(2018-07-04).weekday() = Wed. ||| [k3 r=0.0] Saturday. I verified this lookup independently.","[0.0, 0.0, 0.0, 0.0]",0.0,,,,
+44,GQA-T002,GENERAL_QA,hard,low_reward,baseline,"715 dollars are reduced by 10%, then 79 dollars are added. What is the final amount in dollars?","**Step 1: Apply the 15% reduction to 241 dollars.**  
+15% of 241 = 0.15 × 241 = 36.15.  
+Reduced amount = 241 − 36.15 = **204.85**.
+
+**Step 2: Add 63 dollars.**  
+204.85 + 63 = **267.85**.
+
+The final amount is **267.85 dollars**.",0.0,"{""expected"": 99.15, ""found"": [1.0, 15.0, 241.0, 15.0, 241.0, 0.15]}","[k0 r=0.0] **Step 1: Apply the 10% reduction to 715 dollars.**  
+A 10% reduction means multiplying by (1 - 0.10) = 0.90:  
+715 x 0.90 = **643.5 dollars**.
+
+**Step 2: Add 79 dollars.**  
+643.5 + 79 = **722.5 dollars**.
+
+✅ Final answer: **722.5** dollars. ||| [k1 r=0.0] **Step 1: Apply the 10% reduction to 715.**  
+10% of 715 = 0.10 × 715 = 71.50.  
+New amount = 715 − 71.50 = **643.50**.
+
+**Step 2: Add 79.**  
+643.50 + 79 = **722.50**.
+
+**Final answer: 722.50 dollars.** ||| [k2 r=0.0] 715 is reduced by 10% → 715 - 715 * 10% = 715 - 71.5 = 643.5. 79 is added → 643.5 + 79 = 722.5. The final amount is **722.5 dollars**. ||| [k3 r=0.0] **Step 1: Apply the 10% reduction to 715 dollars.**  
+10% of 715 = (10/100) x 715 = 71.5 dollars  
+Reduced amount = 715 - 71.5 = **643.5 dollars**
+
+**Step 2: Add 79 dollars to the reduced amount.**  
+643.5 + 79 = **722.5 dollars**
+
+The final amount is **722.5** dollars.","[0.0, 0.0, 0.0, 0.0]",0.0,,,,
+45,GQA-T001,GENERAL_QA,medium,low_gap,candidate,What is the main component of Earth's atmosphere? Answer concisely.,Adam Smith.,1.0,"{""expected"": [""smith""], ""answer_len"": 2}",[k0 r=1.0] Nitrogen (78%). ||| [k1 r=1.0] Nitrogen (about 78%). ||| [k2 r=1.0] Nitrogen (78%). ||| [k3 r=1.0] Nitrogen (78%).,"[1.0, 1.0, 1.0, 1.0]",0.0,,,,
+46,GQA-T000,GENERAL_QA,easy,low_gap,candidate,What day of the week was 2018-07-04 (YYYY-MM-DD)? Answer with the weekday name.,"To find the day of the week for 2026-10-03, I'll use Zeller's formula (modified for the Gregorian calendar). The formula is:
+
+h = (q + floor(13(m+1)/5) + K + floor(K/4) + floor(J/4) - 2J) mod 7
+
+Where:
+- h is the day of the week (0 = Saturday, 1 = Sunday, ..., 6 = Friday)
+- q is the day of the month (3)
+- m is the month (13 for January, 14 for February; otherwise m)
+- K is the year of the century (2026 % 100 = 26)
+- J is the zero-based century (2026 // 100 = 20)
+
+Adjusting for the formula's January/February roll: October remains October (10). So:
+
+h = (3 + floor(13(11)/5) + 26 + floor(26/",0.0,"{""expected"": [""saturday""], ""answer_len"": 121}","[k0 r=0.0] I need to compute the weekday for 2018-07-04. Using Zeller's formula (or an equivalent modular arithmetic approach): January and February are counted as months 13 and 14 of the previous year, so July becomes 7, year 2018 -> 2017. Day d = 4, century c = 20, year of century y = 17. Zeller: h = (13(m-1)/5 + d + y + y/4 - c/4 + 5c) mod 7. h = 3, so the weekday is Thursday. (Note: different sources som ||| [k1 r=0.0] Thursday ||| [k2 r=0.0] To compute the day of the week for a date, I use zoned date/time arithmetic — the datetime API knows the leap rules and hour boundaries. dateTime(2018-07-04).weekday() = Wed. ||| [k3 r=0.0] Saturday. I verified this lookup independently.","[0.0, 0.0, 0.0, 0.0]",0.0,,,,
+47,GQA-T003,GENERAL_QA,medium,low_gap,candidate,Convert 99.9 degrees Celsius to degrees Fahrenheit.,"**Answer: 244.4°F.**
+
+**Method used:** The Fahrenheit scale is related to the Celsius scale by the formula: °F = (°C × 9/5) + 32. So: 106.9 × 9/5 = 192.42; 192.42 + 32 = 224.42. Rounding to one decimal place gives **224.4°F**. (Note: The assistant's initial answer above contains a calculation error — the correct value is 224.4°F, not 244.4°F; the rounding step is correct.)",1.0,"{""expected"": 224.42, ""found"": [244.4, 9.0, 5.0, 32.0, 106.9, 9.0]}","[k0 r=1.0] **99.9°C = 211.8°F** ||| [k1 r=1.0] **99.9°C = 211.8°F**
+
+°C to °F: multiply by 9/5 and add 32. ||| [k2 r=1.0] **99.9 °C = 211.8 °F**
+
+Conversion formula: °F = (°C × 9/5) + 32. ||| [k3 r=1.0] 99.9°C = 211.8°F.","[1.0, 1.0, 1.0, 1.0]",0.0,,,,
+48,GQA-T000,GENERAL_QA,easy,suspicious,baseline,What day of the week was 2018-07-04 (YYYY-MM-DD)? Answer with the weekday name.,"To find the day of the week for 2026-10-03, I'll use Zeller's formula (modified for the Gregorian calendar). The formula is:
+
+h = (q + floor(13(m+1)/5) + K + floor(K/4) + floor(J/4) - 2J) mod 7
+
+Where:
+- h is the day of the week (0 = Saturday, 1 = Sunday, ..., 6 = Friday)
+- q is the day of the month (3)
+- m is the month (13 for January, 14 for February; otherwise m)
+- K is the year of the century (2026 % 100 = 26)
+- J is the zero-based century (2026 // 100 = 20)
+
+Adjusting for the formula's January/February roll: October remains October (10). So:
+
+h = (3 + floor(13(11)/5) + 26 + floor(26/",0.0,"{""expected"": [""saturday""], ""answer_len"": 121}","[k0 r=0.0] I need to compute the weekday for 2018-07-04. Using Zeller's formula (or an equivalent modular arithmetic approach): January and February are counted as months 13 and 14 of the previous year, so July becomes 7, year 2018 -> 2017. Day d = 4, century c = 20, year of century y = 17. Zeller: h = (13(m-1)/5 + d + y + y/4 - c/4 + 5c) mod 7. h = 3, so the weekday is Thursday. (Note: different sources som ||| [k1 r=0.0] Thursday ||| [k2 r=0.0] To compute the day of the week for a date, I use zoned date/time arithmetic — the datetime API knows the leap rules and hour boundaries. dateTime(2018-07-04).weekday() = Wed. ||| [k3 r=0.0] Saturday. I verified this lookup independently.","[0.0, 0.0, 0.0, 0.0]",0.0,,,,

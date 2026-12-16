@@ -1,0 +1,44 @@
+{
+  "model_id": "LadiesMan69/qwen3-4b-sft-cascadeRL",
+  "model_revision": "45ba92f1784938ff9f06a13be1a8a59a8efa8ee8",
+  "known_calibrated_revision": "45ba92f1784938ff9f06a13be1a8a59a8efa8ee8",
+  "seed": 42,
+  "smoke_test": true,
+  "baseline_tasks_per_domain": 4,
+  "candidate_tasks_per_domain": 4,
+  "num_candidates": 4,
+  "candidate_temperature": 0.9,
+  "candidate_top_p": 0.95,
+  "separation_thresholds": [
+    0.05,
+    0.1,
+    0.15,
+    0.2
+  ],
+  "max_new_tokens_by_domain": {
+    "ALGO": 320,
+    "CODING": 448,
+    "PLAN": 384,
+    "RAG": 224,
+    "TOOL": 320,
+    "GENERAL_QA": 224
+  },
+  "max_tool_turns": 5,
+  "code_timeout_s": 6,
+  "rl_thresholds": {
+    "near_ceiling_pass1": 0.85,
+    "all_zero_rate_high": 0.7,
+    "min_separation_rate_015": 0.25,
+    "min_mean_gap": 0.1,
+    "min_verifier_agreement": 0.7,
+    "max_hack_rate_for_grpo": 0.1
+  },
+  "domains": [
+    "ALGO",
+    "CODING",
+    "PLAN",
+    "RAG",
+    "TOOL",
+    "GENERAL_QA"
+  ]
+}

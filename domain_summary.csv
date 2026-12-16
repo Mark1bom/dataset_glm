@@ -1,0 +1,7 @@
+domain,tasks,mean_reward,std_reward,pass1,zero_reward_rate,failure_rate,valid_rate,mean_latency_s,mean_tok_s,total_tasks,valid_candidates,all_zero_tasks,all_good_tasks,all_zero_rate,all_good_rate,sep@0.05,sep@0.10,sep@0.15,sep@0.20,mean_chosen_reward,mean_rejected_reward,mean_gap,median_gap,std_gap,status,status_reason
+ALGO,4,0.25,0.5,0.25,0.75,0.75,1.0,4.1057,12.5425,4,16,0,0,0.0,0.0,1.0,1.0,1.0,1.0,1.0,0.0,1.0,1.0,0.0,RL_POSSIBLE,"sep@0.15=1.00, mean_gap=1.00, но verifier agreement не проверен (заполните manual_audit.csv)"
+CODING,4,1.0,0.0,1.0,0.0,0.0,1.0,6.5447,13.155,4,16,0,3,0.0,0.75,0.25,0.25,0.25,0.25,0.9845,0.7655,0.219,0.0,0.438,BASELINE_NEAR_CEILING,pass@1=1.00 >= 0.85
+GENERAL_QA,4,0.5,0.5774,0.5,0.5,0.5,1.0,8.3612,13.7525,4,16,2,2,0.5,0.5,0.0,0.0,0.0,0.0,0.5,0.5,0.0,0.0,0.0,INSUFFICIENT_SIGNAL,"sep@0.05=0.00, sep@0.15=0.00, mean_gap=0.00"
+PLAN,4,0.475,0.3279,0.0,0.25,0.25,1.0,1.9252,11.23,4,16,1,0,0.25,0.0,0.25,0.25,0.25,0.25,0.475,0.375,0.1,0.0,0.2,RL_POSSIBLE,"sep@0.15=0.25, mean_gap=0.10, но verifier agreement не проверен (заполните manual_audit.csv)"
+RAG,4,0.75,0.5,0.75,0.25,0.25,1.0,1.5955,10.125,4,16,0,4,0.0,1.0,0.0,0.0,0.0,0.0,1.0,1.0,0.0,0.0,0.0,INSUFFICIENT_SIGNAL,"sep@0.05=0.00, sep@0.15=0.00, mean_gap=0.00"
+TOOL,4,0.575,0.5058,0.5,0.25,0.5,1.0,,,4,16,0,2,0.0,0.5,0.25,0.25,0.25,0.25,0.825,0.6625,0.1625,0.0,0.325,RL_POSSIBLE,"sep@0.15=0.25, mean_gap=0.16, но verifier agreement не проверен (заполните manual_audit.csv)"
