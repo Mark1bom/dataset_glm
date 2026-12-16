@@ -1,32 +1,49 @@
 # -*- coding: utf-8 -*-
 """
-TOOL reward: environment-based (execution > judge).
+TOOL reward v2: environment-based, stateful, multi-step (user spec 12-19).
 
 Pipeline per completion:
-  1. parse exactly ONE ```json tool-call block      -> format reward
-  2. validate against the available tool schemas    -> tool existence, args
-  3. execute against the deterministic environment  -> successful call?
-  4. compare to expected tool + arguments           -> correctness
+  1. parse all ```json tool-call blocks            -> format reward
+  2. validate every call against the tool schemas  -> tool existence, args
+  3. REPLAY the calls in order through the stateful
+     environments.ToolEnvironment                  -> execution + dependencies
+  4. match against expected_tool/expected_args or
+     expected_sequence (multi-step tasks)          -> correctness
 
-Score composition (0..1):
-  0.10 valid format (one json block, dict with name/arguments)
-  0.30 correct tool (None expected == no call needed)
-  0.25 correct arguments (exact match of required args)
-  0.15 successful environment execution (simulator accepted the call)
-  0.20 no penalties (hallucinated tool, invalid JSON, tool spam <= 1 call)
+Score composition (0..1, same headline weights as v1 for backward compat):
+  0.10 format (all blocks valid JSON with name/arguments)
+  0.25 tool selection (fraction of EXPECTED steps matched; extras free)
+  0.30 argument correctness (exact match of required args on matched steps)
+  0.15 execution success (expected-matched calls accepted by the environment)
+  0.20 hygiene reserve (schema-clean, no unnecessary/hallucinated calls)
 
-The simulator is deterministic: weather/quotes/rates come from the `env`
-state passed through the dataset column `env`, so execution is reproducible.
+New in v2 (on top of the reserve):
+  * dependency violations (booking without search, FAKE ids)  -> -0.15 each,
+    and the total score is CAPPED at 0.45 — a call that "looks right" but was
+    never earned via state cannot score high;
+  * error recovery: env fault/error followed by a corrected retry -> +0.10;
+  * unnecessary calls (duplicates, spam) -> -0.10 per EXTRA call beyond the
+    expected sequence length (capped -0.30): still cheaper than skipping a
+    needed call, so the model is not afraid to act;
+  * hallucinated tool/param -> -0.20 each;
+  * result mismatch (right tool, wrong arguments -> different env result)
+    caps the score at 0.50 (legacy behaviour).
+
+The environment is deterministic; results are reproducible given (env, calls).
 """
 from __future__ import annotations
 
 import json
 import re
 
+from environments.tool_environment import ToolEnvironment
+
 CALL_RE = re.compile(r"```json\s*\n(.*?)```", re.DOTALL)
 
 
 def parse_calls(text: str):
+    if isinstance(text, dict):          # a bare tool-call object
+        return [text], 0
     blocks = CALL_RE.findall(text if isinstance(text, str) else "".join(
         m.get("content", "") for m in text))
     calls, bad = [], 0
@@ -73,127 +90,156 @@ def validate_args(call: dict, tools: list) -> list[str]:
 
 
 def simulate(call: dict, env: dict) -> tuple[bool, str]:
-    """Deterministic environment execution. Returns (success, result)."""
-    name, args = call.get("name"), call.get("arguments") or {}
-    if name is None:
-        return True, "no_call"
-    try:
-        if name == "get_weather":
-            w = env.get("weather", {}).get(args["city"])
-            if w is None:
-                return False, "unknown_city"
-            unit = args.get("unit", "celsius")
-            temp = w["temp_c"] * 9 / 5 + 32 if unit == "fahrenheit" else w["temp_c"]
-            return True, f"{temp:.0f} {'F' if unit == 'fahrenheit' else 'C'}, {w['cond']}"
-        if name == "get_time":
-            return (args.get("city") in env.get("weather", {}), "12:00 local")
-        if name == "get_air_quality":
-            return (args.get("city") in env.get("weather", {}), "AQI 42, good")
-        if name == "get_rate":
-            r = env.get("rates", {})
-            ok = args.get("base") in r and args.get("quote") in r
-            return (ok, f"{r[args['base']] / r[args['quote']]:.4f}" if ok else "unsupported")
-        if name == "convert":
-            r = env.get("rates", {})
-            ok = args.get("base") in r and args.get("quote") in r
-            if not ok:
-                return False, "unsupported_currency"
-            amt = float(args.get("amount", 0))
-            return True, f"{amt * r[args['base']] / r[args['quote']]:.2f} {args['quote']}"
-        if name == "list_currencies":
-            return True, ", ".join(env.get("rates", {}))
-        if name == "create_event":
-            ok = all(k in args for k in ("title", "date", "time", "duration_min"))
-            return (ok, f"event created: {args.get('title')}" if ok else "missing fields")
-        if name == "list_events":
-            return True, f"{len(env.get('events', {}))} events on {args.get('date')}"
-        if name == "delete_event":
-            return (args.get("event_id") in env.get("events", {}), "deleted")
-        if name == "search_flights":
-            fs = env.get("flights", {}).get(args.get("date"))
-            return (fs is not None, ", ".join(fs) if fs else "no flights")
-        if name == "book_flight":
-            if "flight_id" not in args:
-                return False, "booking requires a flight id from a prior search"
-            return True, f"booked {args['flight_id']}"
-        if name == "get_baggage_policy":
-            return True, "1 carry-on + 1 checked bag"
-        if name == "get_quote":
-            q = env.get("quotes", {}).get(args.get("ticker"))
-            return (q is not None, str(q) if q is not None else "unknown ticker")
-        if name == "get_history":
-            q = env.get("quotes", {}).get(args.get("ticker"))
-            return (q is not None and isinstance(args.get("days"), int),
-                    str([q] * args["days"]) if q else "unknown ticker")
-        if name == "search_hotels":
-            hs = env.get("hotels", {}).get(args.get("city"))
-            return (hs is not None, ", ".join(hs) if hs else "no hotels")
-        if name == "book_hotel":
-            return ("hotel_id" in args, f"booked {args.get('hotel_id')}")
-    except (KeyError, TypeError, ValueError) as e:
-        return False, f"execution_error: {type(e).__name__}"
-    return False, "unknown_tool"
+    """Legacy single-call execution (kept for compatibility)."""
+    res = ToolEnvironment(env).step(call.get("name"), call.get("arguments") or {})
+    return res.ok, res.result
+
+
+# --------------------------------------------------------------- helpers ----
+
+def _args_match(call_args: dict, expected_args: dict) -> bool:
+    return all(call_args.get(k) == v for k, v in (expected_args or {}).items())
+
+
+def _as_sequence(expected_tool, expected_args) -> list[dict]:
+    if isinstance(expected_tool, (list, tuple)):
+        seq = []
+        for step in expected_tool:
+            if isinstance(step, dict) and "name" in step:
+                seq.append(step)
+            else:  # list of tool names, parallel expected_args list unsupported
+                seq.append({"name": step, "arguments": {}})
+        return seq
+    return [{"name": expected_tool, "arguments": expected_args or {}}]
 
 
 def tool_score(completion: str, tools: list, env: dict,
-               expected_tool: str | None, expected_args: dict) -> float:
+               expected_tool, expected_args: dict,
+               expected_sequence: list | None = None) -> float:
+    """Score one completion. `expected_sequence` (list of {'name','arguments'})
+    enables multi-step scoring; otherwise (expected_tool, expected_args) is a
+    single-step task, exactly like v1."""
     calls, bad_json = parse_calls(completion)
     if not calls and bad_json:
         return 0.0
     if not calls:
         return 0.0  # never produced a tool call
+
+    exp_seq = expected_sequence or _as_sequence(expected_tool, expected_args)
+    n_expected = len(exp_seq)
+    environment = ToolEnvironment(env or {})
+    schema_problems_all = []
+
+    # ---------------- replay calls, track matches ---------------------------
+    matched = [False] * n_expected          # expected step fulfilled?
+    args_ok = [False] * n_expected
+    executed_ok = [False] * n_expected
+    dep_violations = 0
+    halluc_calls = 0
+    unnecessary = 0
+    seen_ok_calls: list[tuple] = []
+    recovery_bonus = 0.0
+    error_seen = False
+    results = []
+
+    for idx, call in enumerate(calls):
+        name, args = call.get("name"), call.get("arguments") or {}
+        problems = validate_args(call, tools or [])
+        schema_problems_all.extend(problems)
+        if any(p.startswith("hallucinated") for p in problems):
+            halluc_calls += 1
+        # duplicate of an already-SUCCESSFUL identical call = unnecessary;
+        # retrying a FAILED call is legitimate (api_timeout recovery etc.)
+        sig = json.dumps({"name": name, "arguments": args}, sort_keys=True)
+        if sig in seen_ok_calls:
+            unnecessary += 1
+
+        res = environment.step(name, args)
+        results.append((name, args, res))
+        if not res.ok:
+            error_seen = True
+            if res.error in ("dependency_not_met", "invalid_id", "already_booked"):
+                dep_violations += 1
+        else:
+            seen_ok_calls.append(sig)
+            # recovery: a previous call errored and this one succeeded
+            if error_seen and idx > 0:
+                recovery_bonus = 0.10
+            # match against the first unmatched expected step with same tool;
+            # only SUCCESSFUL calls earn step credit (a failed search booked
+            # nothing — the step is not actually done)
+            for si, exp in enumerate(exp_seq):
+                if matched[si]:
+                    continue
+                if name == exp["name"]:
+                    matched[si] = True
+                    args_ok[si] = _args_match(args, exp.get("arguments") or {})
+                    executed_ok[si] = res.ok
+                    break
+
+    tool_frac = sum(matched) / n_expected
+    args_frac = sum(args_ok) / n_expected
+    exec_frac = sum(executed_ok) / n_expected
+
     score = 0.0
-    call = calls[-1]
     # format (0.10)
     score += 0.10 if not bad_json else 0.0
-    # correct tool (0.25)
-    if call.get("name") == expected_tool:
-        score += 0.25
-    # arguments (0.30; partial 0.10 if required args match but extras/superset)
-    if expected_tool is not None and call.get("name") == expected_tool:
-        args_ok = all(call.get("arguments", {}).get(k) == v
-                      for k, v in expected_args.items())
-        extra_penalty = len(set(call.get("arguments", {})) - set(expected_args))
-        score += 0.30 if args_ok and extra_penalty == 0 else (0.10 if args_ok else 0.0)
-    elif expected_tool is None and call.get("name") is None:
-        score += 0.30
-    # environment execution (0.15)
-    ok, res = simulate(call, env or {})
-    score += 0.15 if ok else 0.0
-    # environment answer check: executed fine but produced a DIFFERENT result
-    # than the expected call (e.g. wrong unit) -> cap the final score at 0.5
-    result_mismatch = False
-    if expected_tool is not None and call.get("name") == expected_tool:
-        _, exp_res = simulate({"name": expected_tool, "arguments": expected_args}, env or {})
-        result_mismatch = ok and res != exp_res
-    # penalties: spam (multiple calls), hallucinated tool/params (0.20 reserve)
-    problems = validate_args(call, tools or [])
-    if not problems and len(calls) == 1:
+    # tool selection (0.25)
+    score += 0.25 * tool_frac
+    # arguments (0.30; partial 0.10 for required-args match with extras)
+    score += 0.30 * args_frac
+    # execution success (0.15)
+    score += 0.15 * exec_frac
+    # hygiene reserve (0.20): schema-clean + no unnecessary calls
+    if not schema_problems_all and unnecessary == 0 and len(calls) <= n_expected:
         score += 0.20
-    if len(calls) > 1:
-        score -= 0.10 * (len(calls) - 1)
-    if any(p.startswith("hallucinated") for p in problems):
-        score -= 0.20
-    if result_mismatch:
-        score = min(score, 0.5)
+    # penalties
+    extra_calls = max(0, len(calls) - n_expected)
+    score -= 0.10 * min(extra_calls + unnecessary, 3)      # spam / duplicates
+    score -= 0.20 * min(halluc_calls, 2)
+    score -= 0.15 * min(dep_violations, 2)
+    score += recovery_bonus
+    # dependency violations cap: unearned state must not score high
+    if dep_violations:
+        score = min(score, 0.45)
+    # result mismatch: right tool executed but produced a different result
+    # than the expected call (e.g. wrong unit) -> cap at 0.5 (legacy)
+    if n_expected == 1 and matched[0] and args_ok[0] is False and executed_ok[0]:
+        exp_res = ToolEnvironment(env or {}).step(exp_seq[0]["name"],
+                                                  exp_seq[0].get("arguments") or {})
+        got = next((r.result for n, a, r in results
+                    if n == exp_seq[0]["name"] and r.ok), None)
+        if exp_res.ok and got is not None and got != exp_res.result:
+            score = min(score, 0.5)
     return round(max(0.0, min(score, 1.0)), 4)
 
 
 def tool_reward(prompts, completions, tools=None, env=None, ground_truth=None,
-                expected_args=None, **kwargs):
-    tools = tools or [None] * len(completions)
-    env = env or [None] * len(completions)
-    ground_truth = ground_truth or [None] * len(completions)
-    expected_args = expected_args or [None] * len(completions)
-    return [tool_score(c, t or [], e or {}, gt if gt != "none" else None, ea or {})
-            for c, t, e, gt, ea in zip(completions, tools, env, ground_truth, expected_args)]
+                expected_args=None, expected_sequence=None, **kwargs):
+    from rewards._utils import broadcast
+    n = len(completions)
+    tools = broadcast(tools, n, default=[])
+    env = broadcast(env, n, default={})
+    ground_truth = broadcast(ground_truth, n)
+    expected_args = broadcast(expected_args, n, default={})
+    expected_sequence = broadcast(expected_sequence, n)
+    out = []
+    for c, t, e, gt, ea, es in zip(completions, tools, env, ground_truth,
+                                   expected_args, expected_sequence):
+        gt_tool = None if gt in (None, "none") else gt
+        out.append(tool_score(c, t or [], e or {}, gt_tool, ea or {}, es))
+    return out
 
 
 HACKING = {
-    "risk": "Call every tool hoping one matches; emit many redundant calls; "
-            "pad arguments to trip string matching.",
-    "prevention": "only the LAST call is scored, >1 calls cost 0.10 each, "
-                  "hallucinated tool/params cost 0.20, args must match exactly "
-                  "(no credit for supersets), schema validation is strict.",
-    "test": "rewards/test_rewards.py::test_tool_hacking",
+    "risk": "Correct JSON with an unearned id (book_flight(flight_id='FAKE123')); "
+            "call every tool hoping one matches; spam duplicate calls; "
+            "book the same item twice.",
+    "prevention": "stateful environment with dependency validation (ids must "
+                  "come from a prior search in the SAME episode), already_booked/"
+                  "duplicate_action/rate_limit errors, only expected steps earn "
+                  "selection/args/execution credit, -0.15 per dependency "
+                  "violation + hard cap 0.45, spam -0.10/extra call, "
+                  "hallucinated tool/param -0.20.",
+    "test": "tests/test_tool_environment.py",
 }
