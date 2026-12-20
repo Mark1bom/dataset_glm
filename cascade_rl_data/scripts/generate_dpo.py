@@ -5,13 +5,7 @@ Construct DPO preference pairs.
 
 TWO MODES
 ---------
---mode synthetic (default; runs without GPU)
-   Seed tasks come from scripts/generators/*. Chosen responses are constructed
-   correct, rejected responses contain ONE documented, verified error
-   (execution-failing code, constraint violation, ungrounded fact, schema
-   violation, wrong final answer). Every pair ships evidence in meta.evidence.
-
---mode sft_candidates (production path; needs the SFT checkpoint + GPU)
+--mode sft_candidates (PRODUCTION; needs the SFT checkpoint + GPU)
    1. take the GRPO train task pool as prompts,
    2. sample K candidates from LadiesMan69/qwen3-4b-sft-cascadeRL
       (temperature, top_p, seeds recorded in meta),
@@ -21,9 +15,17 @@ TWO MODES
       strictly lower score (must contain a real, localised failure — never
       empty/garbage), preference gap recorded in meta,
    5. tasks where no candidate separation is found are DROPPED.
+   Then: python scripts/split_dataset.py datasets/dpo/dpo_all_sft.jsonl \
+             --eval-against datasets/evaluation --out datasets/dpo
+
+--mode synthetic (SMOKE / DEBUG ONLY — DEPRECATED for production; no GPU)
+   Seed tasks come from scripts/generators/*. Chosen responses are constructed
+   correct, rejected responses contain ONE documented, verified error.
+   Synthetic pairs do NOT reflect real SFT failure modes and must never be
+   used as production training data. Legitimate uses: offline pipeline
+   validation (see build_smoke_dpo.py) and unit-testing the trainer.
 
 Usage:
-  python scripts/generate_dpo.py --mode synthetic --n-algo 2000 ...
   python scripts/generate_dpo.py --mode sft_candidates \
       --model LadiesMan69/qwen3-4b-sft-cascadeRL \
       --tasks datasets/grpo/grpo_all.jsonl --k 4 --out datasets/dpo
@@ -88,26 +90,34 @@ def build_synthetic(domain: str, n: int) -> list:
 
 
 # ------------------------------------------------------------- sft candidates
-def sft_candidates(args) -> int:
-    """Sample K candidates from the SFT model and build evidence-based pairs."""
+def sft_candidates_to_rows(tasks_path: str, model: str, k: int, temperature: float,
+                           top_p: float, seed: int, min_gap: float,
+                           max_new_tokens: int, max_seq_length: int,
+                           max_tasks: int = 100000, domain: str = "all",
+                           purpose: str | None = None) -> list:
+    """Sample K candidates from the SFT model and build evidence-based pairs.
+
+    Returns the row dicts (does not write anything). Shared by the production
+    pipeline (generate_dpo.py) and build_smoke_dpo.py.
+    """
     import torch
     from unsloth import FastLanguageModel  # Colab: pip install unsloth
     from scripts.generators.common import read_jsonl
 
-    tasks = read_jsonl(args.tasks)
-    if args.domain != "all":
-        tasks = [t for t in tasks if t["domain"] == args.domain]
-    tasks = tasks[:args.max_tasks]
+    tasks = read_jsonl(tasks_path)
+    if domain != "all":
+        tasks = [t for t in tasks if t["domain"] == domain]
+    tasks = tasks[:max_tasks]
 
-    model, tokenizer = FastLanguageModel.from_pretrained(
-        model_name=args.model,
-        max_seq_length=args.max_seq_length,
+    model_obj, tokenizer = FastLanguageModel.from_pretrained(
+        model_name=model,
+        max_seq_length=max_seq_length,
         dtype=None,
         load_in_4bit=True,
         fast_inference=True,   # vLLM sampling
         max_lora_rank=64,
     )
-    FastLanguageModel.for_inference(model)
+    FastLanguageModel.for_inference(model_obj)
 
     from rewards.combined_reward import DOMAIN_REWARDS
     out_rows = []
@@ -116,15 +126,15 @@ def sft_candidates(args) -> int:
         prompt_text = tokenizer.apply_chat_template(
             t["prompt"], tokenize=False, add_generation_prompt=True)
         gens = []
-        for k in range(args.k):
-            torch.manual_seed(args.seed + k)  # reproducible per-candidate seeds
-            ids = model.generate(
-                **tokenizer(prompt_text, return_tensors="pt").to(model.device),
-                do_sample=True, temperature=args.temperature, top_p=args.top_p,
-                top_k=50, max_new_tokens=args.max_new_tokens)
-            text = tokenizer.decode(ids[0][ids[0].shape[-1] - args.max_new_tokens:],
+        for kk in range(k):
+            torch.manual_seed(seed + kk)  # reproducible per-candidate seeds
+            ids = model_obj.generate(
+                **tokenizer(prompt_text, return_tensors="pt").to(model_obj.device),
+                do_sample=True, temperature=temperature, top_p=top_p,
+                top_k=50, max_new_tokens=max_new_tokens)
+            text = tokenizer.decode(ids[0][ids[0].shape[-1] - max_new_tokens:],
                                     skip_special_tokens=True)
-            gens.append((text, args.seed + k))
+            gens.append((text, seed + kk))
         # score all candidates with the verifiable domain reward
         fn = DOMAIN_REWARDS[t["domain"]]
         kwargs = {c: t[c] for c in ("ground_truth", "tests", "hidden_tests",
@@ -138,7 +148,7 @@ def sft_candidates(args) -> int:
         # rejected: best candidate that is strictly worse AND not garbage
         rejected = None
         for i in order[1:]:
-            if scores[i] >= scores[best] - args.min_gap:
+            if scores[i] >= scores[best] - min_gap:
                 continue
             text = gens[i][0]
             if len(text.strip()) < 20:          # garbage guard
@@ -153,7 +163,25 @@ def sft_candidates(args) -> int:
         if scores[best] <= 0.05:
             stats["dropped_all_fail"] += 1      # no candidate is actually correct
             continue
-        row = {
+        meta = {
+            "method": "sft_candidates",
+            "model": model,
+            "temperature": temperature,
+            "top_p": top_p,
+            "k": k,
+            "ground_truth": t.get("ground_truth"),
+            "scores": [round(float(s), 4) for s in scores],
+            "chosen_idx": best,
+            "rejected_idx": rejected,
+            "evidence": {
+                "reward_function": t["domain"],
+                "chosen_score": round(float(scores[best]), 4),
+                "rejected_score": round(float(scores[rejected]), 4),
+            },
+        }
+        if purpose:
+            meta["purpose"] = purpose
+        out_rows.append({
             "id": f"dpo-sft-{t['domain'].lower()}-{t['id']}",
             "prompt": t["prompt"],
             "chosen": [{"role": "assistant", "content": gens[best][0]}],
@@ -161,32 +189,28 @@ def sft_candidates(args) -> int:
             "domain": t["domain"],
             "task_type": t.get("task_type"),
             "difficulty": t.get("difficulty"),
-            "seed": args.seed,
-            "meta": {
-                "method": "sft_candidates",
-                "model": args.model,
-                "temperature": args.temperature,
-                "top_p": args.top_p,
-                "k": args.k,
-                "ground_truth": t.get("ground_truth"),
-                "scores": [round(float(s), 4) for s in scores],
-                "chosen_idx": best,
-                "rejected_idx": rejected,
-                "evidence": {
-                    "reward_function": t["domain"],
-                    "chosen_score": round(float(scores[best]), 4),
-                    "rejected_score": round(float(scores[rejected]), 4),
-                },
-            },
-        }
-        out_rows.append(row)
+            "seed": seed,
+            "meta": meta,
+        })
         stats["pairs"] += 1
         if stats["pairs"] % 100 == 0:
             print(f"  {stats['pairs']} pairs built ({stats['dropped_no_separation']} dropped)")
+    print(json.dumps(stats))
+    return out_rows
+
+
+def sft_candidates(args) -> int:
+    """Sample K candidates from the SFT model and build evidence-based pairs."""
+    rows = sft_candidates_to_rows(
+        tasks_path=args.tasks, model=args.model, k=args.k,
+        temperature=args.temperature, top_p=args.top_p, seed=args.seed,
+        min_gap=args.min_gap, max_new_tokens=args.max_new_tokens,
+        max_seq_length=args.max_seq_length, max_tasks=args.max_tasks,
+        domain=args.domain)
+    from scripts.generators.common import write_jsonl
 
     out = ROOT / args.out / f"dpo_{args.domain.lower()}_sft.jsonl"
-    write_jsonl(out, out_rows)
-    print(json.dumps(stats))
+    write_jsonl(out, rows)
     print(f"wrote {out}")
     return 0
 
@@ -194,7 +218,10 @@ def sft_candidates(args) -> int:
 # ------------------------------------------------------------------ main
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--mode", choices=["synthetic", "sft_candidates"], default="synthetic")
+    ap.add_argument("--mode", choices=["sft_candidates", "synthetic"],
+                    default="sft_candidates",
+                    help="sft_candidates = PRODUCTION (real SFT samples); "
+                         "synthetic = smoke/debug only, never production")
     ap.add_argument("--out", default="datasets/dpo")
     ap.add_argument("--domain", default="all",
                     help="single domain for sft_candidates mode")
