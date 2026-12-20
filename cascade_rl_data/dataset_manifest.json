@@ -1,8 +1,8 @@
 {
-  "version": "v1.1",
+  "version": "v1.1.1",
   "seed": 42,
-  "created_utc": "2026-12-20T10:45:00Z",
-  "profile": "smoke-in-git + production-on-hf",
+  "created_utc": "2026-12-20T11:05:00Z",
+  "profile": "smoke-regenerable + production-on-hf",
   "source_models": [
     "LadiesMan69/qwen3-4b-sft-cascadeRL",
     "unsloth/Qwen3-4B-Instruct-2507"
@@ -10,7 +10,7 @@
   "domains": ["ALGO", "CODING", "PLAN", "RAG", "TOOL"],
   "how_to_verify": "python scripts/check_data.py  (this manifest NEVER counts as proof a file exists)",
   "storage_policy": {
-    "git": "pipeline code, configs, dataset_manifest.json, smoke dataset (~200 DPO pairs) only",
+    "git": "pipeline code, configs, dataset_manifest.json; smoke dataset is deterministically regenerable (seed 42) and is committed to git by the CI workflow (template in cascade_rl_data/workflows/)",
     "hf_dataset_repo": "Mark1bom/qwen3-4b-cascade-rl-data (dpo/grpo DatasetDicts: train+validation)",
     "hf_eval_repo": "Mark1bom/qwen3-4b-cascade-rl-data-eval (held-out evaluation, separate repo so no trainer can pull it)",
     "rule": "large production files are either downloaded from HF (scripts/download_hf.py) or generated on the GPU machine (generate_dpo.py --mode sft_candidates + split_dataset.py); never committed to git"
@@ -18,31 +18,34 @@
   "changelog_v1.1": [
     "config dataset paths fixed: datasets/dpo/dpo_train.jsonl / dpo_validation.jsonl, datasets/grpo/grpo_train.jsonl / grpo_validation.jsonl (old dpo_all_train/dpo_all_validation names never existed on disk)",
     "v1.0 manifest claimed counts+sha256 for files that were never committed to git (dpo_train 5782, grpo_train 7277, evaluation tests, smoke files) — those entries are now marked status=expected, storage=hf|generate_local with present_in_git=false",
-    "smoke DPO dataset (~200 pairs, 197 train / 13 validation) actually generated, validated (0 errors) and committed to git",
-    "production DPO mode fixed to sft_candidates (synthetic deprecated for production)"
+    "smoke DPO dataset (~200 pairs, 197 train / 13 validation) built and validated locally: validate_dataset.py -> 0 errors, 0 warnings",
+    "production DPO mode fixed to sft_candidates (synthetic deprecated for production)",
+    "v1.1.1: smoke jsonl files are NOT yet committed to git (the GitHub App token lacks the workflows permission needed to add the CI builder that commits them). Until they land, the dataset is deterministically regenerable: python scripts/build_smoke_dpo.py, verify with datasets/smoke/SHA256SUMS. The sha256/rows below are the verified reference build (seed 42)."
   ],
   "files": [
     {
       "path": "datasets/smoke/dpo_train.jsonl",
       "role": "dpo_smoke_train",
-      "status": "verified",
-      "storage": "git",
-      "present_in_git": true,
+      "status": "verified_reference_build",
+      "storage": "regenerate_or_ci_commit",
+      "present_in_git": false,
       "rows": 197,
       "sha256": "ea245af8bdd49251a0bbf379dde8bdafabfe4652bb15025e06f566cbb029743f",
-      "source_recipe": "scripts/build_smoke_dpo.py --source synthetic (seed 42, val_fraction 0.08)",
+      "source_recipe": "cd cascade_rl_data && python scripts/build_smoke_dpo.py  (seed 42, val_fraction 0.08, deterministic)",
+      "verify": "cd cascade_rl_data && python scripts/build_smoke_dpo.py && sha256sum -c datasets/smoke/SHA256SUMS",
       "validation": "scripts/validate_dataset.py datasets/smoke -> 0 errors, 0 warnings",
       "warning": "meta.purpose=pipeline_smoke_only — NOT production data, not a benchmark"
     },
     {
       "path": "datasets/smoke/dpo_validation.jsonl",
       "role": "dpo_smoke_validation",
-      "status": "verified",
-      "storage": "git",
-      "present_in_git": true,
+      "status": "verified_reference_build",
+      "storage": "regenerate_or_ci_commit",
+      "present_in_git": false,
       "rows": 13,
       "sha256": "087df0deb9f5e00ebc59d85d369003750075bf6c8373fb6ed59385c0fa14d163",
-      "source_recipe": "scripts/build_smoke_dpo.py --source synthetic (seed 42, val_fraction 0.08)",
+      "source_recipe": "cd cascade_rl_data && python scripts/build_smoke_dpo.py  (seed 42, val_fraction 0.08, deterministic)",
+      "verify": "cd cascade_rl_data && python scripts/build_smoke_dpo.py && sha256sum -c datasets/smoke/SHA256SUMS",
       "validation": "scripts/validate_dataset.py datasets/smoke -> 0 errors, 0 warnings",
       "warning": "meta.purpose=pipeline_smoke_only — NOT production data, not a benchmark"
     },

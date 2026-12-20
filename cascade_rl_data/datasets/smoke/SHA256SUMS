@@ -1,0 +1,4 @@
+ea245af8bdd49251a0bbf379dde8bdafabfe4652bb15025e06f566cbb029743f  datasets/smoke/dpo_train.jsonl
+087df0deb9f5e00ebc59d85d369003750075bf6c8373fb6ed59385c0fa14d163  datasets/smoke/dpo_validation.jsonl
+# Reference build: seed 42, val_fraction 0.08 (scripts/build_smoke_dpo.py).
+# Verify after regenerating:  cd cascade_rl_data && sha256sum -c datasets/smoke/SHA256SUMS

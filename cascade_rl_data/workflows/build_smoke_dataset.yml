@@ -1,0 +1,62 @@
+# READY-TO-ACTIVATE GitHub Actions workflow.
+#
+# The GitHub App integration used for automated pushes lacks the `workflows`
+# permission, so this file could not be created at .github/workflows/ directly.
+# To activate: copy this file to .github/workflows/build_smoke_dataset.yml
+#   mkdir -p .github/workflows && cp cascade_rl_data/workflows/build_smoke_dataset.yml .github/workflows/
+# or grant the integration the workflows permission and retry.
+#
+# Deterministically builds the ~200-example smoke DPO dataset (seed 42),
+# validates it and commits the jsonl files to git.
+
+name: build-smoke-dataset
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "cascade_rl_data/scripts/build_smoke_dpo.py"
+      - "cascade_rl_data/scripts/generate_dpo.py"
+      - "cascade_rl_data/scripts/generators/**"
+      - ".github/workflows/build_smoke_dataset.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Build smoke DPO dataset (seed 42, deterministic)
+        working-directory: cascade_rl_data
+        run: |
+          python scripts/build_smoke_dpo.py
+
+      - name: Validate smoke dataset (must be 0 errors)
+        working-directory: cascade_rl_data
+        run: |
+          python scripts/validate_dataset.py datasets/smoke
+
+      - name: Verify against reference checksums
+        working-directory: cascade_rl_data
+        run: |
+          sha256sum -c datasets/smoke/SHA256SUMS
+
+      - name: Commit smoke dataset to git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add cascade_rl_data/datasets/smoke
+          if git diff --cached --quiet; then
+            echo "No changes — smoke dataset already up to date"
+          else
+            git commit -m "ci: commit smoke DPO dataset (seed 42, validate 0 errors)"
+            git push
+          fi
