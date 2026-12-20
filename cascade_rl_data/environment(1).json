@@ -1,0 +1,13 @@
+{
+  "python": "3.13.18",
+  "torch": "2.14.1+cu130",
+  "cuda_runtime": "13.0",
+  "transformers": "5.27.1",
+  "datasets": "5.2.0",
+  "accelerate": "1.16.0",
+  "lm_eval": "0.4.13",
+  "pandas": "2.2.3",
+  "gpu": "Tesla T4",
+  "vram_gb": 15.6,
+  "dtype": "float16"
+}
