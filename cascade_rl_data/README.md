@@ -13,6 +13,39 @@ max_len 2048, response-only loss).
 
 ---
 
+## 0. Хранение данных и порядок запуска (важно)
+
+**Манифест — не доказательство наличия файлов.** `dataset_manifest.json`
+описывает, что *должно* существовать; перед любым запуском проверяйте
+фактическое состояние:
+
+```bash
+python scripts/check_data.py                 # exit 1 = файлов нет, учить нельзя
+```
+
+Политика хранения:
+
+| Где | Что |
+|-----|-----|
+| **git (этот репозиторий)** | pipeline-код, `configs/`, `dataset_manifest.json`, smoke-датасет `datasets/smoke/` (~200 DPO-пар) |
+| **HF Dataset** (`Mark1bom/qwen3-4b-cascade-rl-data`) | production DPO/GRPO train+validation (большие файлы) |
+| **HF Dataset** (`...-data-eval`, отдельный репо) | held-out evaluation (ALGO/CODING/PLAN/RAG/TOOL) — отдельный репозиторий, чтобы trainer не мог взять его случайно |
+| **генерация на месте (GPU)** | либо вместо HF: `generate_dpo.py --mode sft_candidates` + `split_dataset.py` перед запуском |
+
+Порядок запуска (строгий):
+
+1. **smoke DPO** — `python scripts/train_dpo.py --config configs/cascade_rl_smoke.yaml`
+   (~200 примеров, закоммичены в git; цель — проверить пайплайн, НЕ бенчмарк).
+2. **production DPO** — только через SFT-кандидатов (`--mode sft_candidates`, НЕ synthetic),
+   затем `upload_hf.py` выгружает их в HF Dataset.
+3. **held-out оценка** — `bash scripts/eval_heldout.sh outputs/dpo/final`
+   (полный `datasets/evaluation`: ALGO, CODING, PLAN, RAG, TOOL).
+
+Все train-скрипты отказываются стартовать (exit 2), если файлы датасетов
+отсутствуют — молча обучаться на «призрачных» путях из конфига нельзя.
+
+---
+
 ## 1. Анализ SFT checkpoint (что нужно исправить)
 
 Из model card зафиксированы следующие эффекты SFT, на которые
@@ -42,9 +75,13 @@ Ablation baselines: BASE | SFT | SFT+DPO | SFT+GRPO | SFT+DPO+GRPO
 cascade_rl_data/
 ├── README.md, requirements.txt, dataset_manifest.json
 ├── configs/cascade_rl.yaml          # все гиперпараметры + regression gates
+├── configs/cascade_rl_smoke.yaml    # smoke DPO (~200 примеров из git)
 ├── scripts/
+│   ├── check_data.py                # гейт наличия данных (manifest ≠ proof)
+│   ├── download_hf.py               # скачивание production-датасетов с HF
+│   ├── build_smoke_dpo.py           # сборка ~200 smoke DPO-пар (seed 42)
 │   ├── generate_grpo.py             # seed-задачи GRPO (train/eval/smoke)
-│   ├── generate_dpo.py              # DPO-пары: synthetic | sft_candidates
+│   ├── generate_dpo.py              # DPO-пары: sft_candidates | synthetic(smoke)
 │   ├── evaluate_candidates.py       # скоринг кандидатов верифицируемыми reward'ами
 │   ├── validate_dataset.py          # контроль качества (п.21 ТЗ)
 │   ├── deduplicate_dataset.py       # hash + normalized + shingle-Jaccard + embeddings
@@ -52,16 +89,18 @@ cascade_rl_data/
 │   ├── split_dataset.py             # stratified train/validation + проверка контаминации
 │   ├── build_dataset.py             # оркестратор 1→9
 │   ├── upload_hf.py                 # push_to_hub (DatasetDict train/validation)
-│   ├── train_dpo.py / train_grpo.py # Unsloth + TRL (актуальный API)
+│   ├── train_dpo.py / train_grpo.py # Unsloth + TRL (актуальный API) + fail-fast гейт
 │   ├── run_eval.py                  # прогон evaluation suite чекпоинта
+│   ├── eval_heldout.sh              # SFT vs smoke DPO vs production DPO, 5 доменов
 │   └── ablation_table.py            # таблица ablation + gate-проверки
 ├── scripts/generators/              # seed-генераторы 5 доменов + common.py (schemas)
 ├── rewards/                         # algo/coding/plan/rag/tool/combined + test_rewards.py
-├── datasets/{dpo,grpo,evaluation,smoke}/
+├── datasets/smoke/                  # ЕДИНСТВЕННЫЕ данные в git: 197+13 пар
+├── datasets/{dpo,grpo,evaluation}/  # НЕ в git: HF Dataset или генерация на месте
 └── notebooks/                       # 01..05 Colab-ready
 ```
 
-Воспроизведение: `python scripts/build_dataset.py --profile recommended`
+Воспроизведение production-данных: `python scripts/build_dataset.py --profile recommended`
 (seed=42, всё детерминировано: `rng_for(domain, purpose, index)`).
 
 ---
@@ -181,23 +220,18 @@ CODING-pairs проверены исполнением: `chosen_tests_passed: 10
 
 | Профиль | GRPO train | DPO pairs | Eval | Smoke |
 |---------|-----------|-----------|------|-------|
-| minimum | 4 000 | ~3 300 | 300×5 | 50×5 |
-| **recommended (собран)** | **9 700–10 000** | **7 700** | **500×5 = 2 500** | 50×5 |
-| large | 15 000 | 15 000 (см. ниже) | 750×5 | 50×5 |
+| **smoke (в git, проверено)** | — | **197 train + 13 val = 210** | — | — |
+| minimum | 4 000 | ~3 300 | 300×5 | — |
+| **recommended (production)** | **9 700–10 000** | **7 700** | **500×5 = 2 500** | — |
+| large | 15 000 | 15 000 | 750×5 | — |
 
-Качество важнее количества (п.32): CODING-пары ограничены числом
-execution-верифицированных шаблонов; для large-профиля 15 000 пар используйте
-`--mode sft_candidates` на GPU (реальные кандидаты SFT-модели + та же
-верификация), а CODING добирайте из public-наборов (TACO/MBPP+).
-
-Прогнанная сборка (`--profile recommended`, seed 42): GRPO train ≈ 9 700,
-DPO ≈ 7 700, eval 2 500, smoke 500; все файлы прошли `validate_dataset.py`
-(0 errors), dedup и фильтр контаминации. Точные счётчики и sha256 — в
-`dataset_manifest.json`.
+В git лежит ТОЛЬКО smoke-датасет (`datasets/smoke/`, 0 errors в валидаторе,
+sha256 в `dataset_manifest.json`). Production-объёмы — в HF Dataset или
+генерируются на месте; см. раздел 0.
 
 ---
 
-## 9. Пайплайн DPO с реальной SFT-моделью (production path)
+## 9. Пайплайн DPO с реальной SFT-моделью (production path, ЕДИНСТВЕННЫЙ)
 
 ```
 SFT checkpoint
@@ -205,14 +239,33 @@ SFT checkpoint
   → score всех кандидатов верифицируемыми reward'ами (evaluate_candidates.py)
   → chosen = лучший; rejected = строго худший, но правдоподобный
     (min reward gap 0.15; мусор отсекается; задачи без разделения — DROP)
-  → DPO training
+  → split train/validation (проверка контаминации)
+  → upload в HF Dataset → DPO training
 ```
 
 ```bash
+# 1) пары из РЕАЛЬНЫХ выборок SFT-модели (GPU)
 python scripts/generate_dpo.py --mode sft_candidates \
     --model LadiesMan69/qwen3-4b-sft-cascadeRL \
     --tasks datasets/grpo/grpo_all.jsonl --k 4 --out datasets/dpo
+
+# 2) train/validation split с проверкой контаминации
+python scripts/split_dataset.py datasets/dpo/dpo_all_sft.jsonl \
+    --eval-against datasets/evaluation --out datasets/dpo
+
+# 3) гейт качества + проверка наличия
+python scripts/validate_dataset.py datasets/dpo
+python scripts/check_data.py --stage dpo
+
+# 4) выгрузка в HF Dataset (git больших файлов не хранит)
+python scripts/upload_hf.py --repo Mark1bom/qwen3-4b-cascade-rl-data --which dpo
+
+# 5) обучение
+python scripts/train_dpo.py --config configs/cascade_rl.yaml
 ```
+
+Режим `--mode synthetic` оставлен ТОЛЬКО для smoke/debug
+(`build_smoke_dpo.py`); для production он запрещён.
 
 ---
 
@@ -283,21 +336,28 @@ A100 ≈ $1.2–2.5/ч → полный каскад ≈ $15–30. Все циф
 ## 13. Быстрый старт
 
 ```bash
-# данные (CPU, seed=42, детерминировано)
+# 0) контроль качества reward-модулей и наличия данных
 python rewards/test_rewards.py                 # 32/32 anti-hacking тесты
-python scripts/build_dataset.py --profile smoke        # ~2 мин
-python scripts/build_dataset.py --profile recommended  # ~20-40 мин (CODING exec)
+python scripts/check_data.py                   # что реально есть на диске
 
-# обучение (Colab GPU)
+# 1) smoke DPO: ~210 примеров из git, проверка пайплайна (T4 ~10 мин)
+python scripts/validate_dataset.py datasets/smoke
+python scripts/train_dpo.py --config configs/cascade_rl_smoke.yaml
+
+# 2) production данные: SFT-кандидаты (НЕ synthetic) → split → HF
+python scripts/generate_dpo.py --mode sft_candidates \
+    --model LadiesMan69/qwen3-4b-sft-cascadeRL \
+    --tasks datasets/grpo/grpo_all.jsonl --k 4 --out datasets/dpo
+python scripts/split_dataset.py datasets/dpo/dpo_all_sft.jsonl --out datasets/dpo
+python scripts/upload_hf.py --repo Mark1bom/qwen3-4b-cascade-rl-data
+
+# 3) production DPO (после check_data.py)
 python scripts/train_dpo.py --config configs/cascade_rl.yaml
 python scripts/train_grpo.py --config configs/cascade_rl.yaml --strategy B_regression
 
-# ablation
-python scripts/run_eval.py --model <ckpt> --out reports/<name>.json
+# 4) held-out оценка на всех 5 доменах + ablation
+bash scripts/eval_heldout.sh outputs/dpo/final
 python scripts/ablation_table.py reports/*.json
-
-# выгрузка
-python scripts/upload_hf.py --repo <user>/qwen3-4b-cascade-rl-data --which all
 ```
 
 Notebooks: `01_generate_data` → `02_validate_data` → `03_train_dpo` →
