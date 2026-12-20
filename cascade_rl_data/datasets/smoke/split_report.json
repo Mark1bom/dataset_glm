@@ -1,0 +1,27 @@
+{
+  "source": "synthetic",
+  "purpose": "pipeline_smoke_only",
+  "seed": 42,
+  "val_fraction": 0.08,
+  "requested": {
+    "ALGO": 42,
+    "CODING": 48,
+    "PLAN": 40,
+    "RAG": 40,
+    "TOOL": 40
+  },
+  "train": 197,
+  "validation": 13,
+  "duplicates_dropped": 0,
+  "by_domain_train": {
+    "ALGO": 41,
+    "CODING": 44,
+    "PLAN": 37,
+    "RAG": 37,
+    "TOOL": 38
+  },
+  "train_file": "datasets/smoke/dpo_train.jsonl",
+  "validation_file": "datasets/smoke/dpo_validation.jsonl",
+  "created_utc": "2026-12-20T10:39:56Z",
+  "note": "SMOKE ONLY - pipeline validation, not production data. Production DPO data MUST be built with generate_dpo.py --mode sft_candidates on the SFT checkpoint."
+}
