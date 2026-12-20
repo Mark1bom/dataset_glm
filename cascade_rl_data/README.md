@@ -27,15 +27,17 @@ python scripts/check_data.py                 # exit 1 = файлов нет, у�
 
 | Где | Что |
 |-----|-----|
-| **git (этот репозиторий)** | pipeline-код, `configs/`, `dataset_manifest.json`, smoke-датасет `datasets/smoke/` (~200 DPO-пар) |
+| **git (этот репозиторий)** | pipeline-код, `configs/`, `dataset_manifest.json`; smoke-датасет `datasets/smoke/` (~200 DPO-пар) регенерируется детерминированно одной командой, JSONL коммитится CI-workflow'ом (заготовка: `cascade_rl_data/workflows/`) |
 | **HF Dataset** (`Mark1bom/qwen3-4b-cascade-rl-data`) | production DPO/GRPO train+validation (большие файлы) |
 | **HF Dataset** (`...-data-eval`, отдельный репо) | held-out evaluation (ALGO/CODING/PLAN/RAG/TOOL) — отдельный репозиторий, чтобы trainer не мог взять его случайно |
 | **генерация на месте (GPU)** | либо вместо HF: `generate_dpo.py --mode sft_candidates` + `split_dataset.py` перед запуском |
 
 Порядок запуска (строгий):
 
-1. **smoke DPO** — `python scripts/train_dpo.py --config configs/cascade_rl_smoke.yaml`
-   (~200 примеров, закоммичены в git; цель — проверить пайплайн, НЕ бенчмарк).
+1. **smoke DPO** — `python scripts/build_smoke_dpo.py` (seed 42,
+   детерминированно, ~5 сек; сверка: `sha256sum -c datasets/smoke/SHA256SUMS`)
+   → `python scripts/train_dpo.py --config configs/cascade_rl_smoke.yaml`
+   (~200 примеров; цель — проверить пайплайн, НЕ бенчмарк).
 2. **production DPO** — только через SFT-кандидатов (`--mode sft_candidates`, НЕ synthetic),
    затем `upload_hf.py` выгружает их в HF Dataset.
 3. **held-out оценка** — `bash scripts/eval_heldout.sh outputs/dpo/final`
@@ -75,7 +77,7 @@ Ablation baselines: BASE | SFT | SFT+DPO | SFT+GRPO | SFT+DPO+GRPO
 cascade_rl_data/
 ├── README.md, requirements.txt, dataset_manifest.json
 ├── configs/cascade_rl.yaml          # все гиперпараметры + regression gates
-├── configs/cascade_rl_smoke.yaml    # smoke DPO (~200 примеров из git)
+├── configs/cascade_rl_smoke.yaml    # smoke DPO (~200 примеров)
 ├── scripts/
 │   ├── check_data.py                # гейт наличия данных (manifest ≠ proof)
 │   ├── download_hf.py               # скачивание production-датасетов с HF
@@ -95,8 +97,9 @@ cascade_rl_data/
 │   └── ablation_table.py            # таблица ablation + gate-проверки
 ├── scripts/generators/              # seed-генераторы 5 доменов + common.py (schemas)
 ├── rewards/                         # algo/coding/plan/rag/tool/combined + test_rewards.py
-├── datasets/smoke/                  # ЕДИНСТВЕННЫЕ данные в git: 197+13 пар
+├── datasets/smoke/                  # smoke 197+13 пар: build_smoke_dpo.py + SHA256SUMS
 ├── datasets/{dpo,grpo,evaluation}/  # НЕ в git: HF Dataset или генерация на месте
+├── workflows/                       # CI-заготовка build_smoke_dataset.yml (→ .github/workflows/)
 └── notebooks/                       # 01..05 Colab-ready
 ```
 
@@ -220,14 +223,18 @@ CODING-pairs проверены исполнением: `chosen_tests_passed: 10
 
 | Профиль | GRPO train | DPO pairs | Eval | Smoke |
 |---------|-----------|-----------|------|-------|
-| **smoke (в git, проверено)** | — | **197 train + 13 val = 210** | — | — |
+| **smoke (проверенная сборка)** | — | **197 train + 13 val = 210** | — | — |
 | minimum | 4 000 | ~3 300 | 300×5 | — |
 | **recommended (production)** | **9 700–10 000** | **7 700** | **500×5 = 2 500** | — |
 | large | 15 000 | 15 000 | 750×5 | — |
 
-В git лежит ТОЛЬКО smoke-датасет (`datasets/smoke/`, 0 errors в валидаторе,
-sha256 в `dataset_manifest.json`). Production-объёмы — в HF Dataset или
-генерируются на месте; см. раздел 0.
+Smoke-датасет (`datasets/smoke/`) регенерируется одной командой
+`python scripts/build_smoke_dpo.py` (seed 42, детерминированно; эталонная
+сборка прошла `validate_dataset.py` с 0 errors; эталонные sha256 — в
+`datasets/smoke/SHA256SUMS`). JSONL-файлы коммитятся в git CI-workflow'ом
+(заготовка: `cascade_rl_data/workflows/build_smoke_dataset.yml` → скопировать
+в `.github/workflows/`). Production-объёмы — в HF Dataset или генерируются
+на месте; см. раздел 0.
 
 ---
 
@@ -340,7 +347,9 @@ A100 ≈ $1.2–2.5/ч → полный каскад ≈ $15–30. Все циф
 python rewards/test_rewards.py                 # 32/32 anti-hacking тесты
 python scripts/check_data.py                   # что реально есть на диске
 
-# 1) smoke DPO: ~210 примеров из git, проверка пайплайна (T4 ~10 мин)
+# 1) smoke DPO: ~210 примеров, проверка пайплайна (T4 ~10 мин)
+python scripts/build_smoke_dpo.py               # ~5 сек, seed 42, детерминировано
+sha256sum -c datasets/smoke/SHA256SUMS          # сверка с эталонной сборкой
 python scripts/validate_dataset.py datasets/smoke
 python scripts/train_dpo.py --config configs/cascade_rl_smoke.yaml
 
