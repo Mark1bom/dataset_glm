@@ -31,11 +31,6 @@ sys.path.insert(0, str(ROOT))
 
 
 def main() -> int:
-    import torch
-    from datasets import load_dataset
-    from trl import GRPOConfig, GRPOTrainer
-    from peft import LoraConfig
-
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", default="configs/cascade_rl.yaml")
     ap.add_argument("--model", default=None, help="override DPO checkpoint")
@@ -46,6 +41,25 @@ def main() -> int:
     import yaml
     cfg = yaml.safe_load((ROOT / args.config).read_text())["grpo"]
     model_name = args.model or cfg["model"]
+
+    # ---------- data availability gate (manifest is NOT proof) ----------
+    # Runs BEFORE any heavy import: refuse to burn GPU time on ghost paths.
+    missing = [rel for rel in (cfg["dataset"], cfg["eval_dataset"])
+               if not (ROOT / rel).exists()]
+    if missing:
+        print("ERROR: dataset file(s) missing — refusing to start GRPO:")
+        for rel in missing:
+            print(f"  MISSING {rel}")
+        print("Fix with one of:")
+        print("  python scripts/check_data.py --config " + args.config)
+        print("  python scripts/download_hf.py --repo <hf-dataset-repo>")
+        print("  python scripts/generate_grpo.py ...  # regenerate, then split_dataset.py")
+        return 2
+
+    import torch
+    from datasets import load_dataset
+    from trl import GRPOConfig, GRPOTrainer
+    from peft import LoraConfig
 
     if args.strategy:
         from rewards.combined_reward import set_strategy

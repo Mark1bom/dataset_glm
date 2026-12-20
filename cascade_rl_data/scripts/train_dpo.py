@@ -25,12 +25,6 @@ sys.path.insert(0, str(ROOT))
 
 
 def main() -> int:
-    import torch
-    from datasets import load_dataset
-    from trl import DPOConfig, DPOTrainer
-    from transformers import AutoTokenizer
-    from peft import LoraConfig
-
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", default="configs/cascade_rl.yaml")
     ap.add_argument("--model", default=None, help="override SFT checkpoint")
@@ -39,6 +33,27 @@ def main() -> int:
     import yaml
     cfg = yaml.safe_load((ROOT / args.config).read_text())["dpo"]
     model_name = args.model or cfg["model"]
+
+    # ---------- data availability gate (manifest is NOT proof) ----------
+    # Runs BEFORE any heavy import: refuse to burn GPU time on ghost paths.
+    missing = [rel for rel in (cfg["dataset"], cfg["eval_dataset"])
+               if not (ROOT / rel).exists()]
+    if missing:
+        print("ERROR: dataset file(s) missing — refusing to start DPO:")
+        for rel in missing:
+            print(f"  MISSING {rel}")
+        print("Fix with one of:")
+        print("  python scripts/check_data.py --config " + args.config)
+        print("  python scripts/download_hf.py --repo <hf-dataset-repo>")
+        print("  python scripts/generate_dpo.py --mode sft_candidates ...  # production, GPU")
+        print("  python scripts/train_dpo.py --config configs/cascade_rl_smoke.yaml  # committed smoke data")
+        return 2
+
+    import torch
+    from datasets import load_dataset
+    from trl import DPOConfig, DPOTrainer
+    from transformers import AutoTokenizer
+    from peft import LoraConfig
 
     # ---------- Unsloth loading (4-bit, fast attention) ----------
     from unsloth import FastLanguageModel, PatchDPOTrainer
