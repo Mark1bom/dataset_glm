@@ -1,0 +1,46 @@
+# SMOKE DPO configuration — ~200 examples, pipeline validation ONLY.
+#
+# Purpose: verify the DPO stage end-to-end (data loading, chat template,
+# Unsloth/QLoRA loading, TRL DPOTrainer, checkpoint saving, held-out eval
+# wiring) BEFORE spending GPU-hours on the production run.
+#
+# Data: datasets/smoke/dpo_train.jsonl (197) + dpo_validation.jsonl (13),
+# COMMITTED in git and verified (validate_dataset.py: 0 errors).
+# Rows are marked meta.purpose="pipeline_smoke_only" — results on this data
+# must never be reported as benchmark numbers.
+#
+# Run:
+#   python scripts/train_dpo.py --config configs/cascade_rl_smoke.yaml
+#   python scripts/run_eval.py --model outputs/dpo_smoke/final \
+#       --out reports/eval_dpo_smoke.json
+
+dpo:
+  model: "LadiesMan69/qwen3-4b-sft-cascadeRL"
+  dataset: "datasets/smoke/dpo_train.jsonl"
+  eval_dataset: "datasets/smoke/dpo_validation.jsonl"
+  load_in_4bit: true
+  lora_r: 32
+  lora_alpha: 64
+  lora_dropout: 0.0
+  lora_target_modules: ["q_proj", "k_proj", "v_proj", "o_proj",
+                        "gate_proj", "up_proj", "down_proj"]
+  beta: 0.1
+  loss_type: "sigmoid"
+  max_prompt_length: 1024
+  max_length: 2048
+  learning_rate: 5.0e-6
+  num_train_epochs: 1
+  per_device_train_batch_size: 2
+  gradient_accumulation_steps: 8
+  warmup_ratio: 0.1
+  lr_scheduler_type: "cosine"
+  bf16: true
+  gradient_checkpointing: true
+  optim: "adamw_8bit"
+  logging_steps: 2
+  eval_strategy: "steps"
+  eval_steps: 10
+  save_steps: 10
+  save_total_limit: 2
+  seed: 42
+  output_dir: "outputs/dpo_smoke"

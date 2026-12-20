@@ -3,12 +3,28 @@
 # loss_type∈{sigmoid,ipo,robust,...}), GRPOConfig(beta, num_generations,
 # max_completion_length, loss_type∈{grpo,dr_grpo,dapo,gspo,sapo},
 # epsilon/epsilon_high, scale_rewards, use_vllm, vllm_mode, temperature).
+#
+# DATA AVAILABILITY (hard rule, enforced by scripts/check_data.py and the
+# fail-fast gate in train_dpo.py / train_grpo.py):
+#   * the files below are NOT stored in git. Git holds pipeline code,
+#     dataset_manifest.json and the small smoke dataset only.
+#   * production datasets live in the HF Dataset repo
+#     (see storage.hf_dataset_repo) and/or are generated locally with
+#     `generate_dpo.py --mode sft_candidates` + `split_dataset.py`.
+#   * the manifest never counts as proof a file exists — run:
+#       python scripts/check_data.py
+
+storage:
+  hf_dataset_repo: "Mark1bom/qwen3-4b-cascade-rl-data"      # train/validation
+  hf_eval_repo: "Mark1bom/qwen3-4b-cascade-rl-data-eval"    # held-out, separate
+  in_git: ["datasets/smoke/*", "configs/*", "scripts/*", "dataset_manifest.json"]
+  on_hf_or_generated: ["datasets/dpo/*", "datasets/grpo/*", "datasets/evaluation/*"]
 
 # ---------------------------------------------------------------- DPO stage
 dpo:
   model: "LadiesMan69/qwen3-4b-sft-cascadeRL"   # SFT checkpoint
-  dataset: "datasets/dpo/dpo_all_train.jsonl"
-  eval_dataset: "datasets/dpo/dpo_all_validation.jsonl"
+  dataset: "datasets/dpo/dpo_train.jsonl"
+  eval_dataset: "datasets/dpo/dpo_validation.jsonl"
   # --- LoRA / QLoRA (same recipe as the SFT stage) ---
   load_in_4bit: true
   lora_r: 32
@@ -42,8 +58,8 @@ dpo:
 grpo:
   model: "outputs/dpo"        # DPO checkpoint (cascade) — set to SFT ckpt for
                               # the SFT+GRPO ablation
-  dataset: "datasets/grpo/grpo_all_train.jsonl"
-  eval_dataset: "datasets/grpo/grpo_all_validation.jsonl"
+  dataset: "datasets/grpo/grpo_train.jsonl"
+  eval_dataset: "datasets/grpo/grpo_validation.jsonl"
   reward_module: "rewards.combined_reward.combined_reward"
   reward_strategy: "B_regression"   # A_balanced | B_regression | C_preservation | D_adaptive
   load_in_4bit: true
@@ -82,7 +98,11 @@ grpo:
 generation:
   seed: 42
   dpo:
-    mode_synthetic_counts: {ALGO: 2000, CODING: 1200, PLAN: 1500, RAG: 1500, TOOL: 1500}
+    # PRODUCTION PATH = sft_candidates (real K=4 samples from the SFT model,
+    # scored by the verifiable rewards). The synthetic mode is DEPRECATED for
+    # production and may only be used for offline pipeline smoke checks.
+    production_mode: "sft_candidates"
+    mode_synthetic_counts: {ALGO: 2000, CODING: 1200, PLAN: 1500, RAG: 1500, TOOL: 1500}  # DEPRECATED for production
     mode_sft: {model: "LadiesMan69/qwen3-4b-sft-cascadeRL", k: 4,
                temperature: 0.9, top_p: 0.95, min_gap: 0.15, max_new_tokens: 768}
     recommended: {ALGO: 2000, CODING: 3000, PLAN: 3000, RAG: 2000, TOOL: 2000}  # 12k
